@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamForge | Tu Nube Privada de Vídeo</title>
+    <style>
+        :root {
+            --bg: #090a0f;
+            --surface: #12151f;
+            --surface-card: #181c2a;
+            --border: #262c3e;
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.25);
+            --accent-hover: #4f46e5;
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Barra de Navegación */
+        header {
+            width: 100%;
+            max-width: 1100px;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 19px;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-badge {
+            background: linear-gradient(135deg, var(--accent), #ec4899);
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--warning);
+        }
+
+        /* Contenedor Principal */
+        main {
+            width: 100%;
+            max-width: 850px;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        /* Tarjeta de Control */
+        .hub-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .hub-card h2 { font-size: 24px; font-weight: 700; }
+        .hub-card p { color: var(--text-muted); font-size: 14px; }
+
+        .form-row {
+            display: flex;
+            gap: 12px;
+            flex-direction: column;
+        }
+
+        @media (min-width: 600px) {
+            .form-row { flex-direction: row; }
+        }
+
+        input {
+            flex: 1;
+            padding: 14px 16px;
+            background: #0d0f17;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 15px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        button.btn-primary {
+            padding: 14px 24px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        button.btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Configuración de enlace oculta por defecto */
+        .config-toggle {
+            font-size: 12px;
+            color: var(--accent);
+            cursor: pointer;
+            text-decoration: underline;
+            align-self: flex-start;
+        }
+
+        .config-panel {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            background: var(--surface-card);
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        /* Barra de Progreso y Métricas */
+        .progress-box {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .bar-container {
+            background: #0d0f17;
+            border: 1px solid var(--border);
+            height: 14px;
+            border-radius: 7px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            background: linear-gradient(90deg, var(--accent), var(--success));
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Reproductor */
+        video {
+            width: 100%;
+            border-radius: 14px;
+            background: #000;
+            margin-top: 15px;
+            display: none;
+            aspect-ratio: 16/9;
+            border: 1px solid var(--border);
+        }
+
+        /* Guía y FAQ */
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .step-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .step-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            color: var(--accent);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
+
+        .step-card h3 { font-size: 15px; }
+        .step-card p { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+
+        .faq-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .faq-question {
+            padding: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            user-select: none;
+        }
+
+        .faq-answer {
+            padding: 0 16px 16px 16px;
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            display: none;
+        }
+
+        .faq-item.active .faq-answer { display: block; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <div class="brand-badge">⚡</div>
+            <span>StreamForge</span>
+        </div>
+        <div class="status-pill">
+            <span class="status-dot" id="serverDot"></span>
+            <span id="serverStatusTxt">Revisando servidor...</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- Panel de Reproducción -->
+        <div class="hub-card">
+            <div>
+                <h2>Panel de Retransmisión</h2>
+                <p>El procesamiento y fusión a 720p se realiza de forma privada en tu Windows de casa.</p>
+            </div>
+
+            <div class="form-row">
+                <input type="text" id="videoUrl" placeholder="Pega el enlace de YouTube aquí...">
+                <button class="btn-primary" id="startBtn" onclick="comenzarProceso()">Descargar y Reproducir</button>
+            </div>
+
+            <span class="config-toggle" onclick="toggleConfig()">⚙️ Ajustar dirección del Servidor de Casa</span>
+            
+            <div class="config-panel" id="configPanel">
+                <label style="font-size: 12px; color: var(--text-muted);">URL de tu Túnel en Casa:</label>
+                <input type="text" id="hostUrl" placeholder="https://tu-tunel.trycloudflare.com">
+                <span style="font-size: 11px; color: var(--text-muted);">Esta dirección se guarda automáticamente en tu navegador.</span>
+            </div>
+
+            <!-- Progreso -->
+            <div class="progress-box" id="progressArea">
+                <div class="bar-container">
+                    <div class="bar-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-meta">
+                    <span id="labelStatus">Conectando...</span>
+                    <span id="labelDetail">0%</span>
+                </div>
+            </div>
+
+            <!-- Reproductor -->
+            <video id="player" controls playsinline></video>
+        </div>
+
+        <!-- Guía para Principiantes -->
+        <div>
+            <div class="section-title">📖 ¿Cómo Funciona? (Guía Rápida)</div>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-num">1</div>
+                    <h3>Servidor en Casa</h3>
+                    <p>Tu PC en casa ejecuta Python con <code>yt-dlp</code>. Está conectado a la nube para recibir tus órdenes desde cualquier red.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">2</div>
+                    <h3>Pega el Enlace</h3>
+                    <p>Desde cualquier Wi-Fi o con datos móviles, pega el enlace del vídeo y pulsa el botón.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">3</div>
+                    <h3>Fusión HD & Streaming</h3>
+                    <p>Tu Windows une el audio y el vídeo a 720p y te lo sirve en streaming directo con barra de tiempo completa.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preguntas Frecuentes -->
+        <div>
+            <div class="section-title">❓ Preguntas Frecuentes</div>
+            
+            <div class="faq-item" onclick="this.classList.toggle('active')">
+                <div class="faq-question">¿Por qué mi ordenador tiene que estar encendido? <span>+</span></div>
+                <div class="faq-answer">Porque es tu propio ordenador el que hace el trabajo pesado: descarga el vídeo a máxima velocidad con tu conexión de casa, usa FFmpeg para fusionar audio y vídeo en 720p y te lo envía. Vercel solo aloja esta interfaz gráfica.</div>
+            </div>
+
+            <div class="faq-item" onclick="this.classList.toggle('active')">
+                <div class="faq-question">¿Por qué no funciona Vercel como túnel por sí solo? <span>+</span></div>
+                <div class="faq-answer">Los servidores de Vercel están en la nube pública y no tienen forma de atravesar el cortafuegos del router de tu casa. Además, Vercel corta las conexiones que duren más de 10 segundos, lo que impediría transmitir vídeos completos.</div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const hostInput = document.getElementById('hostUrl');
+        const videoInput = document.getElementById('videoUrl');
+        const startBtn = document.getElementById('startBtn');
+        const progressArea = document.getElementById('progressArea');
+        const progressFill = document.getElementById('progressFill');
+        const labelStatus = document.getElementById('labelStatus');
+        const labelDetail = document.getElementById('labelDetail');
+        const player = document.getElementById('player');
+        const serverDot = document.getElementById('serverDot');
+        const serverStatusTxt = document.getElementById('serverStatusTxt');
+
+        // Cargar dirección guardada
+        hostInput.value = localStorage.getItem('remote_hub_url') || '';
+        hostInput.addEventListener('change', () => {
+            let clean = hostInput.value.trim().replace(/\/+$/, '');
+            localStorage.setItem('remote_hub_url', clean);
+            verificarServidor();
+        });
+
+        function toggleConfig() {
+            const p = document.getElementById('configPanel');
+            p.style.display = p.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        async function verificarServidor() {
+            const host = hostInput.value.trim().replace(/\/+$/, '');
+            if (!host) {
+                serverDot.style.background = 'var(--warning)';
+                serverStatusTxt.innerText = 'Servidor no configurado';
+                return;
+            }
+
+            try {
+                const res = await fetch(`${host}/progreso`, { method: 'GET' });
+                if (res.ok) {
+                    serverDot.style.background = 'var(--success)';
+                    serverStatusTxt.innerText = 'Servidor en casa Conectado';
+                }
+            } catch (e) {
+                serverDot.style.background = 'var(--danger)';
+                serverStatusTxt.innerText = 'Servidor en casa Desconectado';
+            }
+        }
+
+        verificarServidor();
+
+        let timer = null;
+
+        async function comenzarProceso() {
+            const host = hostInput.value.trim().replace(/\/+$/, '');
+            const url = videoInput.value.trim();
+
+            if (!host) {
+                toggleConfig();
+                return alert('Por favor indica la URL del túnel de tu casa primero.');
+            }
+            if (!url) return alert('Pega un enlace de YouTube válido.');
+
+            startBtn.disabled = true;
+            player.style.display = 'none';
+            player.pause();
+            progressArea.style.display = 'flex';
+            progressFill.style.width = '0%';
+            labelStatus.innerText = 'Contactando con tu PC...';
+            labelDetail.innerText = 'Iniciando...';
+
+            try {
+                const resp = await fetch(`${host}/procesar`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ url })
+                });
+
+                if (!resp.ok) throw new Error('El PC no aceptó la petición');
+
+                timer = setInterval(() => consultar(host), 600);
+            } catch (err) {
+                alert('No se pudo conectar con el PC: ' + err.message);
+                startBtn.disabled = false;
+                progressArea.style.display = 'none';
+            }
+        }
+
+        async function consultar(host) {
+            try {
+                const resp = await fetch(`${host}/progreso`);
+                const data = await resp.json();
+
+                if (data.status === 'downloading') {
+                    progressFill.style.width = `${data.percent}%`;
+                    labelStatus.innerText = `Descargando pistas (${data.speed})`;
+                    labelDetail.innerText = `${data.percent}% - Falta: ${data.eta}`;
+                } else if (data.status === 'merging') {
+                    progressFill.style.width = '100%';
+                    labelStatus.innerText = 'Fusionando audio y vídeo a 720p en Windows...';
+                    labelDetail.innerText = 'Procesando...';
+                } else if (data.status === 'ready') {
+                    clearInterval(timer);
+                    labelStatus.innerText = '¡Fusión completada!';
+                    labelDetail.innerText = '100%';
+
+                    player.src = `${host}/video/${data.video_id}`;
+                    player.style.display = 'block';
+                    player.load();
+                    player.play();
+                    startBtn.disabled = false;
+                } else if (data.status === 'error') {
+                    clearInterval(timer);
+                    alert('Error en tu Windows: ' + data.error_msg);
+                    startBtn.disabled = false;
+                    progressArea.style.display = 'none';
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+    </script>
+</body>
+</html>
