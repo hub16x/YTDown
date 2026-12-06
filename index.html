@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StreamForge | Tu Nube Privada de Vídeo</title>
+    <title>StreamVault | Descargador & Reproductor HD Privado</title>
     <style>
         :root {
-            --bg: #090a0f;
-            --surface: #12151f;
-            --surface-card: #181c2a;
-            --border: #262c3e;
+            --bg-body: #0b0e14;
+            --surface: #141923;
+            --surface-hover: #1c2333;
+            --border: #232b3e;
             --accent: #6366f1;
-            --accent-glow: rgba(99, 102, 241, 0.25);
             --accent-hover: #4f46e5;
-            --text-main: #f9fafb;
-            --text-muted: #9ca3af;
+            --accent-light: rgba(99, 102, 241, 0.15);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
             --success: #10b981;
             --warning: #f59e0b;
             --danger: #ef4444;
@@ -23,7 +23,7 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 
         body {
-            background-color: var(--bg);
+            background-color: var(--bg-body);
             color: var(--text-main);
             min-height: 100vh;
             display: flex;
@@ -31,10 +31,10 @@
             align-items: center;
         }
 
-        /* Barra de Navegación */
-        header {
+        /* Cabecera / Navbar */
+        nav {
             width: 100%;
-            max-width: 1100px;
+            max-width: 1050px;
             padding: 20px 24px;
             display: flex;
             justify-content: space-between;
@@ -45,31 +45,31 @@
         .brand {
             display: flex;
             align-items: center;
-            gap: 10px;
-            font-weight: 700;
-            font-size: 19px;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 800;
             letter-spacing: -0.5px;
         }
 
-        .brand-badge {
+        .brand-icon {
             background: linear-gradient(135deg, var(--accent), #ec4899);
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 14px;
+            font-size: 16px;
         }
 
-        .status-pill {
+        .node-status {
             display: flex;
             align-items: center;
             gap: 8px;
-            padding: 6px 12px;
             background: var(--surface);
+            padding: 6px 14px;
+            border-radius: 30px;
             border: 1px solid var(--border);
-            border-radius: 20px;
             font-size: 13px;
             color: var(--text-muted);
         }
@@ -81,117 +81,193 @@
             background: var(--warning);
         }
 
-        /* Contenedor Principal */
+        /* Contenedor */
         main {
             width: 100%;
             max-width: 850px;
-            padding: 40px 20px;
+            padding: 40px 20px 80px 20px;
             display: flex;
             flex-direction: column;
             gap: 40px;
         }
 
-        /* Tarjeta de Control */
-        .hub-card {
+        .hero-text {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .hero-text h1 {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(180deg, #fff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-text p {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        /* Tarjeta Principal */
+        .card {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 20px;
-            padding: 32px;
+            padding: 30px;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 24px;
         }
 
-        .hub-card h2 { font-size: 24px; font-weight: 700; }
-        .hub-card p { color: var(--text-muted); font-size: 14px; }
-
-        .form-row {
+        /* Input con botón pegar */
+        .url-box {
+            position: relative;
             display: flex;
-            gap: 12px;
-            flex-direction: column;
+            align-items: center;
         }
 
-        @media (min-width: 600px) {
-            .form-row { flex-direction: row; }
-        }
-
-        input {
-            flex: 1;
-            padding: 14px 16px;
-            background: #0d0f17;
+        .url-box input {
+            width: 100%;
+            padding: 16px 100px 16px 18px;
+            background: #090c12;
             border: 1px solid var(--border);
-            border-radius: 12px;
+            border-radius: 14px;
             color: var(--text-main);
             font-size: 15px;
             outline: none;
             transition: all 0.2s;
         }
 
-        input:focus {
+        .url-box input:focus {
             border-color: var(--accent);
-            box-shadow: 0 0 0 3px var(--accent-glow);
+            box-shadow: 0 0 0 4px var(--accent-light);
         }
 
-        button.btn-primary {
-            padding: 14px 24px;
-            background: var(--accent);
-            color: white;
-            border: none;
-            border-radius: 12px;
+        .btn-paste {
+            position: absolute;
+            right: 10px;
+            background: var(--surface-hover);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 12px;
             font-weight: 600;
-            font-size: 15px;
             cursor: pointer;
             transition: all 0.2s;
-            white-space: nowrap;
         }
+        .btn-paste:hover { color: var(--text-main); background: #232c3f; }
 
-        button.btn-primary:hover:not(:disabled) {
-            background: var(--accent-hover);
-            transform: translateY(-1px);
-        }
-
-        button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        /* Configuración de enlace oculta por defecto */
-        .config-toggle {
-            font-size: 12px;
-            color: var(--accent);
-            cursor: pointer;
-            text-decoration: underline;
-            align-self: flex-start;
-        }
-
-        .config-panel {
-            display: none;
+        /* Selector de Calidades */
+        .options-group {
+            display: flex;
             flex-direction: column;
-            gap: 8px;
-            background: var(--surface-card);
-            padding: 16px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
+            gap: 10px;
         }
 
-        /* Barra de Progreso y Métricas */
+        .options-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .quality-pills {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+            gap: 10px;
+        }
+
+        .pill {
+            background: #090c12;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            user-select: none;
+        }
+
+        .pill span.title { font-size: 14px; font-weight: 700; color: var(--text-main); }
+        .pill span.subtitle { font-size: 11px; color: var(--text-muted); }
+
+        .pill:hover { border-color: var(--accent); background: var(--surface-hover); }
+
+        .pill.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 4px 14px var(--accent-light);
+        }
+        .pill.active span.subtitle { color: #e0e7ff; }
+
+        /* Botones de Acción (Ver o Descargar) */
+        .actions-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        @media (max-width: 550px) {
+            .actions-row { grid-template-columns: 1fr; }
+        }
+
+        .btn-action {
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-stream {
+            background: var(--accent);
+            color: white;
+        }
+        .btn-stream:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
+
+        .btn-download {
+            background: #10b981;
+            color: white;
+        }
+        .btn-download:hover:not(:disabled) { background: #059669; transform: translateY(-1px); }
+
+        .btn-action:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Barra de Progreso */
         .progress-box {
             display: none;
             flex-direction: column;
             gap: 10px;
-            margin-top: 10px;
+            background: #090c12;
+            padding: 18px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
         }
 
-        .bar-container {
-            background: #0d0f17;
-            border: 1px solid var(--border);
-            height: 14px;
-            border-radius: 7px;
+        .progress-bar-bg {
+            background: var(--surface);
+            height: 12px;
+            border-radius: 6px;
             overflow: hidden;
         }
 
-        .bar-fill {
+        .progress-bar-fill {
             background: linear-gradient(90deg, var(--accent), var(--success));
             height: 100%;
             width: 0%;
@@ -205,291 +281,366 @@
             color: var(--text-muted);
         }
 
-        /* Reproductor */
-        video {
+        /* Reproductor y descarga directa */
+        .media-container {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .media-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        video, audio {
             width: 100%;
             border-radius: 14px;
             background: #000;
-            margin-top: 15px;
-            display: none;
-            aspect-ratio: 16/9;
             border: 1px solid var(--border);
         }
+        video { aspect-ratio: 16/9; }
 
-        /* Guía y FAQ */
-        .section-title {
-            font-size: 18px;
-            font-weight: 600;
-            margin-bottom: 16px;
+        /* Ajustes de Red (Túnel) */
+        .tunnel-config {
             display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border);
+        }
+
+        .tunnel-toggle {
+            font-size: 12px;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-decoration: underline;
+            align-self: flex-start;
+        }
+        .tunnel-toggle:hover { color: var(--accent); }
+
+        .tunnel-drawer {
+            display: none;
+            gap: 8px;
             align-items: center;
+        }
+
+        .tunnel-drawer input {
+            flex: 1;
+            padding: 10px 14px;
+            background: #090c12;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 13px;
+        }
+
+        /* Sección de ventajas */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .feat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
             gap: 8px;
         }
 
-        .steps-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-        }
-
-        .step-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .step-num {
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            background: var(--surface-card);
-            border: 1px solid var(--border);
-            color: var(--accent);
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 13px;
-        }
-
-        .step-card h3 { font-size: 15px; }
-        .step-card p { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
-
-        .faq-item {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            margin-bottom: 10px;
-            overflow: hidden;
-        }
-
-        .faq-question {
-            padding: 16px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            user-select: none;
-        }
-
-        .faq-answer {
-            padding: 0 16px 16px 16px;
-            font-size: 13px;
-            color: var(--text-muted);
-            line-height: 1.5;
-            display: none;
-        }
-
-        .faq-item.active .faq-answer { display: block; }
+        .feat-card .icon { font-size: 24px; }
+        .feat-card h3 { font-size: 16px; font-weight: 700; }
+        .feat-card p { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
     </style>
 </head>
 <body>
 
-    <header>
+    <nav>
         <div class="brand">
-            <div class="brand-badge">⚡</div>
-            <span>StreamForge</span>
+            <div class="brand-icon">⚡</div>
+            <span>StreamVault</span>
         </div>
-        <div class="status-pill">
+        <div class="node-status">
             <span class="status-dot" id="serverDot"></span>
-            <span id="serverStatusTxt">Revisando servidor...</span>
+            <span id="serverStatusTxt">Comprobando PC en casa...</span>
         </div>
-    </header>
+    </nav>
 
     <main>
-        <!-- Panel de Reproducción -->
-        <div class="hub-card">
-            <div>
-                <h2>Panel de Retransmisión</h2>
-                <p>El procesamiento y fusión a 720p se realiza de forma privada en tu Windows de casa.</p>
+        <div class="hero-text">
+            <h1>Descarga & Streaming en Alta Fidelidad</h1>
+            <p>Procesamiento nativo con yt-dlp y fusión FFmpeg ejecutado en tu Windows.</p>
+        </div>
+
+        <div class="card">
+            <!-- Input de URL -->
+            <div class="url-box">
+                <input type="text" id="urlInput" placeholder="Pega el enlace de YouTube aquí...">
+                <button class="btn-paste" onclick="pegarPortapapeles()">Pegar</button>
             </div>
 
-            <div class="form-row">
-                <input type="text" id="videoUrl" placeholder="Pega el enlace de YouTube aquí...">
-                <button class="btn-primary" id="startBtn" onclick="comenzarProceso()">Descargar y Reproducir</button>
+            <!-- Selector de Calidad -->
+            <div class="options-group">
+                <span class="options-label">Calidad / Formato:</span>
+                <div class="quality-pills">
+                    <div class="pill" data-quality="1080" onclick="seleccionarCalidad(this)">
+                        <span class="title">1080p</span>
+                        <span class="subtitle">Full HD</span>
+                    </div>
+                    <div class="pill active" data-quality="720" onclick="seleccionarCalidad(this)">
+                        <span class="title">720p</span>
+                        <span class="subtitle">HD Rápido</span>
+                    </div>
+                    <div class="pill" data-quality="480" onclick="seleccionarCalidad(this)">
+                        <span class="title">480p</span>
+                        <span class="subtitle">Estándar</span>
+                    </div>
+                    <div class="pill" data-quality="360" onclick="seleccionarCalidad(this)">
+                        <span class="title">360p</span>
+                        <span class="subtitle">Ahorro Datos</span>
+                    </div>
+                    <div class="pill" data-quality="audio" onclick="seleccionarCalidad(this)">
+                        <span class="title">Audio MP3</span>
+                        <span class="subtitle">192 Kbps</span>
+                    </div>
+                </div>
             </div>
 
-            <span class="config-toggle" onclick="toggleConfig()">⚙️ Ajustar dirección del Servidor de Casa</span>
-            
-            <div class="config-panel" id="configPanel">
-                <label style="font-size: 12px; color: var(--text-muted);">URL de tu Túnel en Casa:</label>
-                <input type="text" id="hostUrl" placeholder="https://tu-tunel.trycloudflare.com">
-                <span style="font-size: 11px; color: var(--text-muted);">Esta dirección se guarda automáticamente en tu navegador.</span>
+            <!-- Botones de Acción -->
+            <div class="actions-row">
+                <button class="btn-action btn-stream" id="btnStream" onclick="procesar('stream')">
+                    <span>▶️</span> Ver Ahora Aquí
+                </button>
+                <button class="btn-action btn-download" id="btnDownload" onclick="procesar('download')">
+                    <span>⬇️</span> Descargar Archivo
+                </button>
             </div>
 
-            <!-- Progreso -->
-            <div class="progress-box" id="progressArea">
-                <div class="bar-container">
-                    <div class="bar-fill" id="progressFill"></div>
+            <!-- Barra de Progreso en Vivo -->
+            <div class="progress-box" id="progressBox">
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progressBar"></div>
                 </div>
                 <div class="progress-meta">
-                    <span id="labelStatus">Conectando...</span>
-                    <span id="labelDetail">0%</span>
+                    <span id="txtEstado">Conectando...</span>
+                    <span id="txtMetricas">0%</span>
                 </div>
             </div>
 
-            <!-- Reproductor -->
-            <video id="player" controls playsinline></video>
-        </div>
+            <!-- Reproductor y Entrega -->
+            <div class="media-container" id="mediaContainer">
+                <div class="media-title" id="mediaTitle"></div>
+                <video id="playerVideo" controls playsinline style="display:none;"></video>
+                <audio id="playerAudio" controls style="display:none;"></audio>
+                <a id="downloadFallback" class="btn-action btn-download" style="text-decoration:none; display:none;" download>
+                    💾 Guardar archivo en tu dispositivo
+                </a>
+            </div>
 
-        <!-- Guía para Principiantes -->
-        <div>
-            <div class="section-title">📖 ¿Cómo Funciona? (Guía Rápida)</div>
-            <div class="steps-grid">
-                <div class="step-card">
-                    <div class="step-num">1</div>
-                    <h3>Servidor en Casa</h3>
-                    <p>Tu PC en casa ejecuta Python con <code>yt-dlp</code>. Está conectado a la nube para recibir tus órdenes desde cualquier red.</p>
-                </div>
-                <div class="step-card">
-                    <div class="step-num">2</div>
-                    <h3>Pega el Enlace</h3>
-                    <p>Desde cualquier Wi-Fi o con datos móviles, pega el enlace del vídeo y pulsa el botón.</p>
-                </div>
-                <div class="step-card">
-                    <div class="step-num">3</div>
-                    <h3>Fusión HD & Streaming</h3>
-                    <p>Tu Windows une el audio y el vídeo a 720p y te lo sirve en streaming directo con barra de tiempo completa.</p>
+            <!-- Configuración oculta del túnel -->
+            <div class="tunnel-config">
+                <span class="tunnel-toggle" onclick="toggleTunnelDrawer()">⚙️ Configurar enlace del túnel de casa</span>
+                <div class="tunnel-drawer" id="tunnelDrawer">
+                    <input type="text" id="tunnelInput" placeholder="https://palabra-aleatoria.trycloudflare.com">
                 </div>
             </div>
         </div>
 
-        <!-- Preguntas Frecuentes -->
-        <div>
-            <div class="section-title">❓ Preguntas Frecuentes</div>
-            
-            <div class="faq-item" onclick="this.classList.toggle('active')">
-                <div class="faq-question">¿Por qué mi ordenador tiene que estar encendido? <span>+</span></div>
-                <div class="faq-answer">Porque es tu propio ordenador el que hace el trabajo pesado: descarga el vídeo a máxima velocidad con tu conexión de casa, usa FFmpeg para fusionar audio y vídeo en 720p y te lo envía. Vercel solo aloja esta interfaz gráfica.</div>
+        <!-- Características / Ventajas -->
+        <div class="features-grid">
+            <div class="feat-card">
+                <div class="icon">🚀</div>
+                <h3>Sin Límites de Terceros</h3>
+                <p>Las descargas no pasan por servidores lentos ni sufren de anuncios molestos. Todo lo procesa tu propio PC.</p>
             </div>
-
-            <div class="faq-item" onclick="this.classList.toggle('active')">
-                <div class="faq-question">¿Por qué no funciona Vercel como túnel por sí solo? <span>+</span></div>
-                <div class="faq-answer">Los servidores de Vercel están en la nube pública y no tienen forma de atravesar el cortafuegos del router de tu casa. Además, Vercel corta las conexiones que duren más de 10 segundos, lo que impediría transmitir vídeos completos.</div>
+            <div class="feat-card">
+                <div class="icon">🎞️</div>
+                <h3>Fusión H.264 Universal</h3>
+                <p>FFmpeg se asegura de empaquetar el vídeo en formato compatible con cualquier móvil Android, iPhone, tablet o Smart TV.</p>
+            </div>
+            <div class="feat-card">
+                <div class="icon">🎧</div>
+                <h3>Extracción de MP3</h3>
+                <p>Convierte podcasts o música a archivos MP3 de 192 Kbps para escuchar sin conexión.</p>
             </div>
         </div>
     </main>
 
     <script>
-        const hostInput = document.getElementById('hostUrl');
-        const videoInput = document.getElementById('videoUrl');
-        const startBtn = document.getElementById('startBtn');
-        const progressArea = document.getElementById('progressArea');
-        const progressFill = document.getElementById('progressFill');
-        const labelStatus = document.getElementById('labelStatus');
-        const labelDetail = document.getElementById('labelDetail');
-        const player = document.getElementById('player');
+        let calidadSeleccionada = "720";
+        let pollTimer = null;
+
+        const tunnelInput = document.getElementById('tunnelInput');
+        const urlInput = document.getElementById('urlInput');
+        const btnStream = document.getElementById('btnStream');
+        const btnDownload = document.getElementById('btnDownload');
+        const progressBox = document.getElementById('progressBox');
+        const progressBar = document.getElementById('progressBar');
+        const txtEstado = document.getElementById('txtEstado');
+        const txtMetricas = document.getElementById('txtMetricas');
+        const mediaContainer = document.getElementById('mediaContainer');
+        const mediaTitle = document.getElementById('mediaTitle');
+        const playerVideo = document.getElementById('playerVideo');
+        const playerAudio = document.getElementById('playerAudio');
+        const downloadFallback = document.getElementById('downloadFallback');
         const serverDot = document.getElementById('serverDot');
         const serverStatusTxt = document.getElementById('serverStatusTxt');
 
-        // Cargar dirección guardada
-        hostInput.value = localStorage.getItem('remote_hub_url') || '';
-        hostInput.addEventListener('change', () => {
-            let clean = hostInput.value.trim().replace(/\/+$/, '');
-            localStorage.setItem('remote_hub_url', clean);
-            verificarServidor();
+        // Cargar dirección del túnel
+        tunnelInput.value = localStorage.getItem('hub_tunnel_url') || '';
+        tunnelInput.addEventListener('change', () => {
+            let val = tunnelInput.value.trim().replace(/\/+$/, '');
+            localStorage.setItem('hub_tunnel_url', val);
+            comprobarSaludServidor();
         });
 
-        function toggleConfig() {
-            const p = document.getElementById('configPanel');
-            p.style.display = p.style.display === 'flex' ? 'none' : 'flex';
+        function toggleTunnelDrawer() {
+            const d = document.getElementById('tunnelDrawer');
+            d.style.display = d.style.display === 'flex' ? 'none' : 'flex';
         }
 
-        async function verificarServidor() {
-            const host = hostInput.value.trim().replace(/\/+$/, '');
+        async function pegarPortapapeles() {
+            try {
+                const text = await navigator.clipboard.readText();
+                urlInput.value = text;
+            } catch (err) {
+                urlInput.focus();
+            }
+        }
+
+        function seleccionarCalidad(elemento) {
+            document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+            elemento.classList.add('active');
+            calidadSeleccionada = elemento.getAttribute('data-quality');
+        }
+
+        async function comprobarSaludServidor() {
+            const host = tunnelInput.value.trim().replace(/\/+$/, '');
             if (!host) {
                 serverDot.style.background = 'var(--warning)';
-                serverStatusTxt.innerText = 'Servidor no configurado';
+                serverStatusTxt.innerText = 'Túnel sin configurar';
                 return;
             }
-
             try {
-                const res = await fetch(`${host}/progreso`, { method: 'GET' });
+                const res = await fetch(`${host}/progreso`);
                 if (res.ok) {
                     serverDot.style.background = 'var(--success)';
-                    serverStatusTxt.innerText = 'Servidor en casa Conectado';
+                    serverStatusTxt.innerText = 'PC en Casa Conectado';
                 }
             } catch (e) {
                 serverDot.style.background = 'var(--danger)';
-                serverStatusTxt.innerText = 'Servidor en casa Desconectado';
+                serverStatusTxt.innerText = 'PC Desconectado';
             }
         }
+        comprobarSaludServidor();
 
-        verificarServidor();
-
-        let timer = null;
-
-        async function comenzarProceso() {
-            const host = hostInput.value.trim().replace(/\/+$/, '');
-            const url = videoInput.value.trim();
+        async function procesar(modo) {
+            const host = tunnelInput.value.trim().replace(/\/+$/, '');
+            const url = urlInput.value.trim();
 
             if (!host) {
-                toggleConfig();
-                return alert('Por favor indica la URL del túnel de tu casa primero.');
+                toggleTunnelDrawer();
+                return alert('Por favor indica la URL de tu túnel de Cloudflare abajo.');
             }
             if (!url) return alert('Pega un enlace de YouTube válido.');
 
-            startBtn.disabled = true;
-            player.style.display = 'none';
-            player.pause();
-            progressArea.style.display = 'flex';
-            progressFill.style.width = '0%';
-            labelStatus.innerText = 'Contactando con tu PC...';
-            labelDetail.innerText = 'Iniciando...';
+            btnStream.disabled = true;
+            btnDownload.disabled = true;
+            mediaContainer.style.display = 'none';
+            playerVideo.pause();
+            playerAudio.pause();
+
+            progressBox.style.display = 'flex';
+            progressBar.style.width = '0%';
+            txtEstado.innerText = 'Iniciando en tu Windows...';
+            txtMetricas.innerText = '0%';
 
             try {
                 const resp = await fetch(`${host}/procesar`, {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ url })
+                    body: JSON.stringify({ url: url, quality: calidadSeleccionada })
                 });
 
                 if (!resp.ok) throw new Error('El PC no aceptó la petición');
 
-                timer = setInterval(() => consultar(host), 600);
+                pollTimer = setInterval(() => consultarProgreso(host, modo), 600);
             } catch (err) {
-                alert('No se pudo conectar con el PC: ' + err.message);
-                startBtn.disabled = false;
-                progressArea.style.display = 'none';
+                alert('Error al conectar con tu PC: ' + err.message);
+                btnStream.disabled = false;
+                btnDownload.disabled = false;
+                progressBox.style.display = 'none';
             }
         }
 
-        async function consultar(host) {
+        async function consultarProgreso(host, modo) {
             try {
                 const resp = await fetch(`${host}/progreso`);
                 const data = await resp.json();
 
                 if (data.status === 'downloading') {
-                    progressFill.style.width = `${data.percent}%`;
-                    labelStatus.innerText = `Descargando pistas (${data.speed})`;
-                    labelDetail.innerText = `${data.percent}% - Falta: ${data.eta}`;
+                    progressBar.style.width = `${data.percent}%`;
+                    txtEstado.innerText = `Descargando (${data.speed})`;
+                    txtMetricas.innerText = `${data.percent}% (ETA: ${data.eta})`;
                 } else if (data.status === 'merging') {
-                    progressFill.style.width = '100%';
-                    labelStatus.innerText = 'Fusionando audio y vídeo a 720p en Windows...';
-                    labelDetail.innerText = 'Procesando...';
+                    progressBar.style.width = '100%';
+                    txtEstado.innerText = data.is_audio ? 'Extrayendo pista MP3...' : 'Fusionando audio y vídeo con FFmpeg...';
+                    txtMetricas.innerText = 'Casi listo';
                 } else if (data.status === 'ready') {
-                    clearInterval(timer);
-                    labelStatus.innerText = '¡Fusión completada!';
-                    labelDetail.innerText = '100%';
+                    clearInterval(pollTimer);
+                    txtEstado.innerText = '¡Proceso completado!';
+                    txtMetricas.innerText = '100%';
 
-                    player.src = `${host}/video/${data.video_id}`;
-                    player.style.display = 'block';
-                    player.load();
-                    player.play();
-                    startBtn.disabled = false;
+                    entregarResultado(host, data, modo);
                 } else if (data.status === 'error') {
-                    clearInterval(timer);
+                    clearInterval(pollTimer);
                     alert('Error en tu Windows: ' + data.error_msg);
-                    startBtn.disabled = false;
-                    progressArea.style.display = 'none';
+                    btnStream.disabled = false;
+                    btnDownload.disabled = false;
+                    progressBox.style.display = 'none';
                 }
-            } catch (e) {
-                console.error(e);
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function entregarResultado(host, data, modo) {
+            btnStream.disabled = false;
+            btnDownload.disabled = false;
+            mediaContainer.style.display = 'flex';
+            mediaTitle.innerText = data.title;
+
+            const streamUrl = `${host}/media/${data.video_id}`;
+            const downloadUrl = `${host}/media/${data.video_id}?download=true&name=${encodeURIComponent(data.title)}`;
+
+            if (modo === 'download') {
+                // Descarga automática en el navegador
+                window.location.href = downloadUrl;
+                downloadFallback.href = downloadUrl;
+                downloadFallback.style.display = 'flex';
+            } else {
+                // Modo Ver Online
+                downloadFallback.href = downloadUrl;
+                downloadFallback.style.display = 'flex';
+
+                if (data.is_audio) {
+                    playerVideo.style.display = 'none';
+                    playerAudio.src = streamUrl;
+                    playerAudio.style.display = 'block';
+                    playerAudio.load();
+                    playerAudio.play();
+                } else {
+                    playerAudio.style.display = 'none';
+                    playerVideo.src = streamUrl;
+                    playerVideo.style.display = 'block';
+                    playerVideo.load();
+                    playerVideo.play();
+                }
             }
         }
     </script>
