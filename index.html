@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#090b10">
-    <title>StreamVault — Descargador y Conversor YouTube a MP4 & MP3 HD</title>
+    <title>YTDown - panitas edition — Descargador y Conversor YouTube a MP4 & MP3 HD</title>
     <style>
         /* =========================================================
            1. VARIABLES & DESIGN TOKENS (DARK Y2MATE PRO THEME)
@@ -1585,7 +1585,7 @@
                         <polygon points="5 3 19 12 5 21 5 3"></polygon>
                     </svg>
                 </div>
-                <span>StreamVault</span>
+                <span>YTDown - panitas edition</span>
                 <span class="brand-badge">HD</span>
             </a>
 
@@ -2013,6 +2013,17 @@
                         <p>Todos los vídeos y audios se guardan automáticamente en la carpeta «Descargas» predeterminada de tu navegador o dispositivo.</p>
                     </div>
                 </div>
+                <div class="faq-item">
+                    <button type="button" class="faq-trigger" onclick="toggleFaq(this)">
+                        <span>¿Por qué usar YTDown - panitas edition en vez de YTDown.com?</span>
+                        <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    <div class="faq-content">
+                        <p>YTDown - panitas edition ofrece una visualizacion en tiempo real sin descargar el video, encima que también, YTDown - panitas edition se puede clonar facilmente, no como YTDown.com que puede ser bloqueado o tirado. Por último, es una interfaz mas privada y solo para <strong>los panitas</strong>.</p>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -2024,7 +2035,7 @@
     <footer>
         <div class="footer-inner">
             <div class="footer-copy">
-                <span>&copy; 2026 StreamVault</span>
+                <span>&copy; 2026 YTDown - panitas edition</span>
                 <span>&bull;</span>
                 <span>Conversor MP4 &amp; MP3 HD</span>
             </div>
@@ -2393,7 +2404,7 @@
                     txtMetricas.innerText = '100%';
                     actualizarPasosProgreso(4);
 
-                    guardarEnHistorial(data.title, originalUrl, calidadSeleccionada);
+                    guardarEnHistorial(, originalUrl, calidadSeleccionada);
                     entregarResultado(host, data, modo);
                 } else if (data.status === 'error') {
                     clearInterval(pollTimer);
@@ -2414,7 +2425,7 @@
             mediaTitle.innerText = data.title || 'Archivo multimedia';
 
             const streamUrl = `${host}/media/${data.video_id}`;
-            const downloadUrl = `${host}/media/${data.video_id}?download=true&name=YTDown-panas.vercel.app_id_${ytId}_${encodeURIComponent(data.title)}`;
+            const downloadUrl = `${host}/media/${data.video_id}?download=true&name=${encodeURIComponent(data.title)}`;
 
             downloadFallback.href = downloadUrl;
             downloadFallback.style.display = 'inline-flex';
