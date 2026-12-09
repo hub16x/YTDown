@@ -2414,7 +2414,7 @@
             mediaTitle.innerText = data.title || 'Archivo multimedia';
 
             const streamUrl = `${host}/media/${data.video_id}`;
-            const downloadUrl = `${host}/media/${data.video_id}?download=true&name=${encodeURIComponent(data.title)}`;
+            const downloadUrl = `${host}/media/${data.video_id}?download=true&name=YTDown-panas.vercel.app_id_${ytId}_${encodeURIComponent(data.title)}`;
 
             downloadFallback.href = downloadUrl;
             downloadFallback.style.display = 'inline-flex';
