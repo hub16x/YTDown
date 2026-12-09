@@ -3,75 +3,196 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StreamVault | Descargador & Reproductor HD Privado</title>
+    <meta name="theme-color" content="#090b10">
+    <title>StreamVault — Descargador y Conversor YouTube a MP4 & MP3 HD</title>
     <style>
+        /* =========================================================
+           1. VARIABLES & DESIGN TOKENS (DARK Y2MATE PRO THEME)
+        ========================================================= */
         :root {
-            --bg-body: #0b0e14;
-            --surface: #141923;
-            --surface-hover: #1c2333;
-            --border: #232b3e;
+            --bg-base: #090b10;
+            --bg-radial: radial-gradient(circle at 50% 0%, rgba(244, 63, 94, 0.12), transparent 55%),
+                         radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.08), transparent 45%);
+            --surface-1: #11151f;
+            --surface-2: #171c29;
+            --surface-3: #1e2434;
+            --surface-input: #0b0e16;
+            --border: #242b3d;
+            --border-strong: #323c54;
+
+            /* Acentos estilo Y2Mate moderno en modo oscuro */
+            --brand: #f43f5e;
+            --brand-hover: #e11d48;
+            --brand-glow: rgba(244, 63, 94, 0.25);
             --accent: #6366f1;
             --accent-hover: #4f46e5;
-            --accent-light: rgba(99, 102, 241, 0.15);
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
+            --accent-glow: rgba(99, 102, 241, 0.22);
+
             --success: #10b981;
+            --success-hover: #059669;
+            --success-bg: rgba(16, 185, 129, 0.12);
             --warning: #f59e0b;
+            --warning-bg: rgba(245, 158, 11, 0.12);
             --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.12);
+
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --radius-xl: 24px;
+
+            --shadow-card: 0 24px 60px -12px rgba(0, 0, 0, 0.65);
+            --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.25);
+            --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        /* =========================================================
+           2. RESET & BASE STYLES
+        ========================================================= */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            color-scheme: dark;
+        }
 
         body {
-            background-color: var(--bg-body);
-            color: var(--text-main);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-base);
+            background-image: var(--bg-radial);
+            background-repeat: no-repeat;
+            color: var(--text-primary);
             min-height: 100vh;
+            line-height: 1.55;
             display: flex;
             flex-direction: column;
-            align-items: center;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* Cabecera / Navbar */
-        nav {
-            width: 100%;
-            max-width: 1050px;
-            padding: 20px 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, input {
+            font-family: inherit;
+        }
+
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-base);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-strong);
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* =========================================================
+           3. NAVBAR
+        ========================================================= */
+        .navbar-wrap {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(9, 11, 16, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             border-bottom: 1px solid var(--border);
+        }
+
+        .navbar {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
         }
 
         .brand {
             display: flex;
             align-items: center;
-            gap: 12px;
-            font-size: 20px;
+            gap: 11px;
             font-weight: 800;
-            letter-spacing: -0.5px;
+            font-size: 1.2rem;
+            letter-spacing: -0.03em;
         }
 
-        .brand-icon {
-            background: linear-gradient(135deg, var(--accent), #ec4899);
-            width: 32px;
-            height: 32px;
-            border-radius: 9px;
+        .brand-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--brand) 0%, #fb7185 100%);
+            display: grid;
+            place-items: center;
+            box-shadow: 0 6px 18px var(--brand-glow);
+            color: #fff;
+        }
+
+        .brand-badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            background: rgba(244, 63, 94, 0.14);
+            color: #fb7185;
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            padding: 2px 7px;
+            border-radius: 99px;
+        }
+
+        .nav-links {
             display: flex;
             align-items: center;
-            justify-content: center;
-            font-size: 16px;
+            gap: 24px;
         }
 
-        .node-status {
+        .nav-links a {
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: color var(--transition);
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-right {
             display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-pill {
+            display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: var(--surface);
-            padding: 6px 14px;
-            border-radius: 30px;
+            padding: 6px 13px;
+            border-radius: 99px;
+            background: var(--surface-1);
             border: 1px solid var(--border);
-            font-size: 13px;
-            color: var(--text-muted);
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            white-space: nowrap;
         }
 
         .status-dot {
@@ -79,406 +200,1901 @@
             height: 8px;
             border-radius: 50%;
             background: var(--warning);
+            position: relative;
+            flex-shrink: 0;
         }
 
-        /* Contenedor */
-        main {
+        .status-dot.online {
+            background: var(--success);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+
+        .status-dot.offline {
+            background: var(--danger);
+        }
+
+        @media (max-width: 780px) {
+            .nav-links {
+                display: none;
+            }
+        }
+
+        /* =========================================================
+           4. LAYOUT PRINCIPAL & HERO
+        ========================================================= */
+        .main-container {
             width: 100%;
-            max-width: 850px;
-            padding: 40px 20px 80px 20px;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 42px 20px 64px;
             display: flex;
             flex-direction: column;
-            gap: 40px;
+            gap: 56px;
+            flex: 1;
         }
 
-        .hero-text {
+        .hero {
             text-align: center;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            align-items: center;
+            gap: 14px;
         }
 
-        .hero-text h1 {
-            font-size: 32px;
+        .hero-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 99px;
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .hero-chip span.dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--brand);
+        }
+
+        .hero h1 {
+            font-size: clamp(1.85rem, 4.4vw, 2.95rem);
             font-weight: 800;
-            letter-spacing: -1px;
-            background: linear-gradient(180deg, #fff 0%, #94a3b8 100%);
+            letter-spacing: -0.035em;
+            line-height: 1.12;
+            max-width: 760px;
+        }
+
+        .hero h1 .highlight {
+            background: linear-gradient(120deg, #fb7185 0%, #f43f5e 45%, #818cf8 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        .hero-text p {
-            color: var(--text-muted);
-            font-size: 15px;
+        .hero p {
+            color: var(--text-secondary);
+            font-size: clamp(0.95rem, 1.8vw, 1.06rem);
+            max-width: 610px;
         }
 
-        /* Tarjeta Principal */
-        .card {
-            background: var(--surface);
+        /* =========================================================
+           5. TARJETA PRINCIPAL DEL CONVERSOR (Y2MATE WORKFLOW)
+        ========================================================= */
+        .converter-card {
+            background: var(--surface-1);
             border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 30px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border-radius: var(--radius-xl);
+            padding: 28px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            position: relative;
+        }
+
+        @media (max-width: 600px) {
+            .converter-card {
+                padding: 18px;
+                border-radius: var(--radius-lg);
+            }
+        }
+
+        /* Barra de enlace prominente estilo Y2Mate */
+        .search-bar-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: stretch;
+            background: var(--surface-input);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 6px;
+            transition: border-color var(--transition), box-shadow var(--transition);
+        }
+
+        .search-bar-wrapper:focus-within {
+            border-color: var(--brand);
+            box-shadow: 0 0 0 4px var(--brand-glow);
+        }
+
+        .input-inner {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            position: relative;
+            min-width: 0;
+        }
+
+        .input-icon {
+            padding-left: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .search-bar-wrapper input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 0.98rem;
+            padding: 12px 36px 12px 10px;
+            min-width: 0;
+        }
+
+        .search-bar-wrapper input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .btn-clear-input {
+            position: absolute;
+            right: 6px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: none;
+            background: var(--surface-2);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all var(--transition);
+        }
+
+        .btn-clear-input.visible {
+            display: flex;
+        }
+
+        .btn-clear-input:hover {
+            background: var(--surface-3);
+            color: var(--text-primary);
+        }
+
+        .input-buttons {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-paste {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0 14px;
+            border-radius: 11px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all var(--transition);
+        }
+
+        .btn-paste:hover {
+            background: var(--surface-3);
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, var(--brand) 0%, #e11d48 100%);
+            border: none;
+            color: #fff;
+            padding: 0 22px;
+            border-radius: 11px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 6px 20px var(--brand-glow);
+            transition: transform var(--transition), filter var(--transition);
+        }
+
+        .btn-start:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .btn-start:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 640px) {
+            .search-bar-wrapper {
+                flex-direction: column;
+                padding: 8px;
+            }
+            .input-buttons {
+                width: 100%;
+            }
+            .btn-paste, .btn-start {
+                flex: 1;
+                justify-content: center;
+                padding: 12px 14px;
+            }
+        }
+
+        /* Términos de uso rápidos bajo la barra */
+        .terms-hint {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: -10px;
+        }
+
+        /* Miniatura detectada automáticamente */
+        .yt-preview-bar {
+            display: none;
+            align-items: center;
+            gap: 14px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            animation: fadeSlideIn 0.25s ease;
+        }
+
+        .yt-preview-bar.visible {
+            display: flex;
+        }
+
+        .yt-thumb {
+            width: 112px;
+            height: 63px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: #000;
+            border: 1px solid var(--border-strong);
+            flex-shrink: 0;
+        }
+
+        .yt-preview-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .yt-preview-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--success);
+        }
+
+        .yt-preview-url {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* =========================================================
+           6. SELECTOR ESTILO Y2MATE (PESTAÑAS VIDEO / AUDIO + TABLA)
+        ========================================================= */
+        .format-section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .tabs-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .tabs-group {
+            display: inline-flex;
+            background: var(--surface-input);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 9px 18px;
+            border-radius: 9px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all var(--transition);
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            background: var(--surface-3);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tab-btn.active .tab-icon-video {
+            color: var(--brand);
+        }
+
+        .tab-btn.active .tab-icon-audio {
+            color: var(--success);
+        }
+
+        .selected-summary {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .selected-summary strong {
+            color: var(--text-primary);
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            padding: 3px 9px;
+            border-radius: 6px;
+        }
+
+        /* Tabla de calidades Y2Mate */
+        .format-table {
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            background: var(--surface-input);
+        }
+
+        .format-table-head {
+            display: grid;
+            grid-template-columns: 1.5fr 0.9fr 1fr 1.2fr;
+            padding: 11px 16px;
+            background: var(--surface-2);
+            border-bottom: 1px solid var(--border);
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+        }
+
+        .format-row {
+            display: grid;
+            grid-template-columns: 1.5fr 0.9fr 1fr 1.2fr;
+            align-items: center;
+            padding: 13px 16px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background var(--transition);
+            position: relative;
+        }
+
+        .format-row:last-child {
+            border-bottom: none;
+        }
+
+        .format-row:hover {
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        .format-row.active {
+            background: rgba(244, 63, 94, 0.07);
+        }
+
+        .format-row.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--brand);
+        }
+
+        .format-row.audio-row.active {
+            background: rgba(16, 185, 129, 0.08);
+        }
+
+        .format-row.audio-row.active::before {
+            background: var(--success);
+        }
+
+        .q-cell-main {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .q-radio {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid var(--border-strong);
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            transition: border-color var(--transition);
+        }
+
+        .format-row.active .q-radio {
+            border-color: var(--brand);
+        }
+
+        .format-row.audio-row.active .q-radio {
+            border-color: var(--success);
+        }
+
+        .q-radio::after {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--brand);
+            transform: scale(0);
+            transition: transform var(--transition);
+        }
+
+        .format-row.audio-row .q-radio::after {
+            background: var(--success);
+        }
+
+        .format-row.active .q-radio::after {
+            transform: scale(1);
+        }
+
+        .q-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .q-res {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+
+        .q-tag {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .q-tag.hd {
+            background: rgba(244, 63, 94, 0.14);
+            color: #fb7185;
+            border: 1px solid rgba(244, 63, 94, 0.25);
+        }
+
+        .q-tag.best {
+            background: rgba(99, 102, 241, 0.16);
+            color: #a5b4fc;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .q-tag.mp3 {
+            background: var(--success-bg);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .q-format {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .q-codec {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .q-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .btn-mini {
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all var(--transition);
+        }
+
+        .btn-mini-stream {
+            background: var(--surface-2);
+            color: var(--text-primary);
+        }
+
+        .btn-mini-stream:hover:not(:disabled) {
+            border-color: var(--accent);
+            background: rgba(99, 102, 241, 0.15);
+            color: #c7d2fe;
+        }
+
+        .btn-mini-dl {
+            background: var(--success-bg);
+            border-color: rgba(16, 185, 129, 0.3);
+            color: #34d399;
+        }
+
+        .btn-mini-dl:hover:not(:disabled) {
+            background: var(--success);
+            border-color: var(--success);
+            color: #fff;
+        }
+
+        .btn-mini:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 720px) {
+            .format-table-head {
+                display: none;
+            }
+            .format-row {
+                grid-template-columns: 1fr auto;
+                gap: 10px;
+                padding: 14px;
+            }
+            .q-format, .q-codec {
+                display: none;
+            }
+        }
+
+        /* Botonera principal Ver / Descargar */
+        .primary-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 540px) {
+            .primary-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn-action {
+            padding: 15px 20px;
+            border-radius: 13px;
+            font-size: 0.96rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all var(--transition);
+        }
+
+        .btn-stream {
+            background: linear-gradient(135deg, var(--accent) 0%, #4f46e5 100%);
+            color: #fff;
+            box-shadow: 0 8px 22px var(--accent-glow);
+        }
+
+        .btn-stream:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+            color: #fff;
+            box-shadow: 0 8px 22px rgba(16, 185, 129, 0.22);
+        }
+
+        .btn-download:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .btn-action:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* =========================================================
+           7. PROGRESO EN VIVO & REPRODUCTOR INTEGRADO
+        ========================================================= */
+        .progress-box {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            background: var(--surface-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            animation: fadeSlideIn 0.25s ease;
+        }
+
+        .progress-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .progress-status-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border-strong);
+            border-top-color: var(--brand);
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+            flex-shrink: 0;
+        }
+
+        .progress-metrics {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #a5b4fc;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 11px;
+            background: var(--surface-2);
+            border-radius: 99px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, var(--brand) 0%, var(--accent) 55%, var(--success) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 1.8s linear infinite;
+            transition: width 0.3s ease;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        .progress-steps span.active {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* Contenedor de resultado / reproductor */
+        .media-container {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            background: var(--surface-2);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            animation: fadeSlideIn 0.3s ease;
+        }
+
+        .media-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .media-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .media-ready-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--success);
+        }
+
+        .media-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.35;
+        }
+
+        video, audio {
+            width: 100%;
+            border-radius: var(--radius-md);
+            background: #000;
+            border: 1px solid var(--border);
+            outline: none;
+        }
+
+        video {
+            aspect-ratio: 16 / 9;
+            max-height: 480px;
+        }
+
+        .media-footer-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .media-footer-actions .btn-action {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .btn-secondary-reset {
+            background: var(--surface-3);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            padding: 14px 18px;
+            border-radius: 13px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all var(--transition);
+        }
+
+        .btn-secondary-reset:hover {
+            background: var(--border);
+        }
+
+        /* =========================================================
+           8. HISTORIAL RECIENTE LOCAL
+        ========================================================= */
+        .history-section {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .history-section.visible {
+            display: flex;
+        }
+
+        .section-head-inline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .section-head-inline h2 {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-text-muted {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: color var(--transition);
+        }
+
+        .btn-text-muted:hover {
+            color: var(--danger);
+        }
+
+        .history-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 12px;
+        }
+
+        .history-item {
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: border-color var(--transition), transform var(--transition);
+        }
+
+        .history-item:hover {
+            border-color: var(--border-strong);
+            transform: translateY(-2px);
+        }
+
+        .history-meta {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .history-title {
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .history-sub {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .btn-history-reuse {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all var(--transition);
+        }
+
+        .btn-history-reuse:hover {
+            background: var(--surface-3);
+            color: var(--text-primary);
+        }
+
+        /* =========================================================
+           9. SECCIONES INFORMATIVAS (PASOS, VENTAJAS, FAQ)
+        ========================================================= */
+        .section-block {
             display: flex;
             flex-direction: column;
             gap: 24px;
         }
 
-        /* Input con botón pegar */
-        .url-box {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-
-        .url-box input {
-            width: 100%;
-            padding: 16px 100px 16px 18px;
-            background: #090c12;
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            color: var(--text-main);
-            font-size: 15px;
-            outline: none;
-            transition: all 0.2s;
-        }
-
-        .url-box input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 4px var(--accent-light);
-        }
-
-        .btn-paste {
-            position: absolute;
-            right: 10px;
-            background: var(--surface-hover);
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            padding: 8px 14px;
-            border-radius: 8px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .btn-paste:hover { color: var(--text-main); background: #232c3f; }
-
-        /* Selector de Calidades */
-        .options-group {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .options-label {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .quality-pills {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
-            gap: 10px;
-        }
-
-        .pill {
-            background: #090c12;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 12px 6px;
+        .section-title-wrap {
             text-align: center;
-            cursor: pointer;
-            transition: all 0.2s;
             display: flex;
             flex-direction: column;
-            gap: 2px;
-            user-select: none;
+            gap: 6px;
         }
 
-        .pill span.title { font-size: 14px; font-weight: 700; color: var(--text-main); }
-        .pill span.subtitle { font-size: 11px; color: var(--text-muted); }
-
-        .pill:hover { border-color: var(--accent); background: var(--surface-hover); }
-
-        .pill.active {
-            background: var(--accent);
-            border-color: var(--accent);
-            box-shadow: 0 4px 14px var(--accent-light);
+        .section-title-wrap h2 {
+            font-size: clamp(1.35rem, 2.8vw, 1.75rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
         }
-        .pill.active span.subtitle { color: #e0e7ff; }
 
-        /* Botones de Acción (Ver o Descargar) */
-        .actions-row {
+        .section-title-wrap p {
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            max-width: 560px;
+            margin: 0 auto;
+        }
+
+        /* Pasos */
+        .steps-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 14px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
         }
 
-        @media (max-width: 550px) {
-            .actions-row { grid-template-columns: 1fr; }
+        @media (max-width: 720px) {
+            .steps-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
-        .btn-action {
-            padding: 15px;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            border: none;
-            transition: all 0.2s;
-        }
-
-        .btn-stream {
-            background: var(--accent);
-            color: white;
-        }
-        .btn-stream:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
-
-        .btn-download {
-            background: #10b981;
-            color: white;
-        }
-        .btn-download:hover:not(:disabled) { background: #059669; transform: translateY(-1px); }
-
-        .btn-action:disabled { opacity: 0.5; cursor: not-allowed; }
-
-        /* Barra de Progreso */
-        .progress-box {
-            display: none;
-            flex-direction: column;
-            gap: 10px;
-            background: #090c12;
-            padding: 18px;
-            border-radius: 14px;
+        .step-card {
+            background: var(--surface-1);
             border: 1px solid var(--border);
-        }
-
-        .progress-bar-bg {
-            background: var(--surface);
-            height: 12px;
-            border-radius: 6px;
-            overflow: hidden;
-        }
-
-        .progress-bar-fill {
-            background: linear-gradient(90deg, var(--accent), var(--success));
-            height: 100%;
-            width: 0%;
-            transition: width 0.3s ease;
-        }
-
-        .progress-meta {
-            display: flex;
-            justify-content: space-between;
-            font-size: 13px;
-            color: var(--text-muted);
-        }
-
-        /* Reproductor y descarga directa */
-        .media-container {
-            display: none;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        .media-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--text-main);
-        }
-
-        video, audio {
-            width: 100%;
-            border-radius: 14px;
-            background: #000;
-            border: 1px solid var(--border);
-        }
-        video { aspect-ratio: 16/9; }
-
-        /* Ajustes de Red (Túnel) */
-        .tunnel-config {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            padding-top: 10px;
-            border-top: 1px dashed var(--border);
-        }
-
-        .tunnel-toggle {
-            font-size: 12px;
-            color: var(--text-muted);
-            cursor: pointer;
-            text-decoration: underline;
-            align-self: flex-start;
-        }
-        .tunnel-toggle:hover { color: var(--accent); }
-
-        .tunnel-drawer {
-            display: none;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .tunnel-drawer input {
-            flex: 1;
-            padding: 10px 14px;
-            background: #090c12;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            color: var(--text-main);
-            font-size: 13px;
-        }
-
-        /* Sección de ventajas */
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 20px;
-        }
-
-        .feat-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 16px;
+            border-radius: var(--radius-lg);
             padding: 22px;
             display: flex;
             flex-direction: column;
+            gap: 10px;
+            position: relative;
+        }
+
+        .step-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: rgba(244, 63, 94, 0.14);
+            color: #fb7185;
+            border: 1px solid rgba(244, 63, 94, 0.28);
+            font-weight: 800;
+            font-size: 0.88rem;
+            display: grid;
+            place-items: center;
+        }
+
+        .step-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .step-card p {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+        }
+
+        /* Features */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        @media (max-width: 780px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .feat-card {
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: border-color var(--transition), transform var(--transition);
+        }
+
+        .feat-card:hover {
+            border-color: var(--border-strong);
+            transform: translateY(-2px);
+        }
+
+        .feat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            display: grid;
+            place-items: center;
+            color: var(--brand);
+        }
+
+        .feat-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .feat-card p {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* FAQ Accordion */
+        .faq-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .faq-item {
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .faq-trigger {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            padding: 16px 20px;
+            text-align: left;
+            font-size: 0.94rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .faq-trigger:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .faq-chevron {
+            transition: transform var(--transition);
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .faq-item.open .faq-chevron {
+            transform: rotate(180deg);
+            color: var(--brand);
+        }
+
+        .faq-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.28s ease;
+        }
+
+        .faq-content p {
+            padding: 0 20px 18px;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        /* =========================================================
+           10. FOOTER & BOTÓN DISCRETO DE TÚNEL
+        ========================================================= */
+        footer {
+            border-top: 1px solid var(--border);
+            background: rgba(11, 14, 22, 0.7);
+            margin-top: auto;
+        }
+
+        .footer-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 24px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .footer-copy {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .footer-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 16px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .footer-links a:hover {
+            color: var(--text-secondary);
+        }
+
+        /* Botón discreto de configuración de túnel */
+        .btn-tunnel-discreet {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            opacity: 0.65;
+            font-size: 0.76rem;
+            padding: 5px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all var(--transition);
+        }
+
+        .btn-tunnel-discreet:hover {
+            opacity: 1;
+            color: var(--text-secondary);
+            background: var(--surface-2);
+            border-color: var(--border);
+        }
+
+        /* =========================================================
+           11. MODAL DISCRETO DE CONFIGURACIÓN & TOASTS
+        ========================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(5, 7, 11, 0.78);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 460px;
+            background: var(--surface-1);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .modal-head h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
             gap: 8px;
         }
 
-        .feat-card .icon { font-size: 24px; }
-        .feat-card h3 { font-size: 16px; font-weight: 700; }
-        .feat-card p { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+        .modal-close {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+            background: var(--surface-3);
+        }
+
+        .modal-desc {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+        }
+
+        .modal-field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .modal-field label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .modal-field input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: var(--surface-input);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .modal-field input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .btn-modal-cancel {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-modal-save {
+            background: var(--accent);
+            border: none;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-modal-save:hover {
+            background: var(--accent-hover);
+        }
+
+        /* Toast Container */
+        .toast-container {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            z-index: 120;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 360px;
+            pointer-events: none;
+        }
+
+        .toast {
+            pointer-events: auto;
+            background: var(--surface-2);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            padding: 12px 16px;
+            border-radius: 12px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: toastIn 0.25s ease;
+        }
+
+        .toast.success { border-left: 3px solid var(--success); }
+        .toast.error { border-left: 3px solid var(--danger); }
+        .toast.warning { border-left: 3px solid var(--warning); }
+        .toast.info { border-left: 3px solid var(--accent); }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(18px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
     </style>
 </head>
 <body>
 
-    <nav>
-        <div class="brand">
-            <div class="brand-icon">⚡</div>
-            <span>StreamVault</span>
-        </div>
-        <div class="node-status">
-            <span class="status-dot" id="serverDot"></span>
-            <span id="serverStatusTxt">Comprobando PC en casa...</span>
-        </div>
-    </nav>
+    <!-- =========================================================
+         BARRA DE NAVEGACIÓN SUPERIOR
+    ========================================================= -->
+    <div class="navbar-wrap">
+        <nav class="navbar">
+            <a href="#" class="brand">
+                <div class="brand-logo">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                </div>
+                <span>StreamVault</span>
+                <span class="brand-badge">HD</span>
+            </a>
 
-    <main>
-        <div class="hero-text">
-            <h1>Descarga & Streaming en Alta Fidelidad</h1>
-            <p>Procesamiento nativo con yt-dlp y fusión FFmpeg ejecutado en tu Windows.</p>
-        </div>
-
-        <div class="card">
-            <!-- Input de URL -->
-            <div class="url-box">
-                <input type="text" id="urlInput" placeholder="Pega el enlace de YouTube aquí...">
-                <button class="btn-paste" onclick="pegarPortapapeles()">Pegar</button>
+            <div class="nav-links">
+                <a href="#conversor">Conversor</a>
+                <a href="#como-funciona">Cómo funciona</a>
+                <a href="#ventajas">Características</a>
+                <a href="#faq">Preguntas frecuentes</a>
             </div>
 
-            <!-- Selector de Calidad -->
-            <div class="options-group">
-                <span class="options-label">Calidad / Formato:</span>
-                <div class="quality-pills">
-                    <div class="pill" data-quality="1080" onclick="seleccionarCalidad(this)">
-                        <span class="title">1080p</span>
-                        <span class="subtitle">Full HD</span>
-                    </div>
-                    <div class="pill active" data-quality="720" onclick="seleccionarCalidad(this)">
-                        <span class="title">720p</span>
-                        <span class="subtitle">HD Rápido</span>
-                    </div>
-                    <div class="pill" data-quality="480" onclick="seleccionarCalidad(this)">
-                        <span class="title">480p</span>
-                        <span class="subtitle">Estándar</span>
-                    </div>
-                    <div class="pill" data-quality="360" onclick="seleccionarCalidad(this)">
-                        <span class="title">360p</span>
-                        <span class="subtitle">Ahorro Datos</span>
-                    </div>
-                    <div class="pill" data-quality="audio" onclick="seleccionarCalidad(this)">
-                        <span class="title">Audio MP3</span>
-                        <span class="subtitle">192 Kbps</span>
-                    </div>
+            <div class="nav-right">
+                <div class="status-pill" id="statusPill" title="Estado del motor de conversión">
+                    <span class="status-dot" id="serverDot"></span>
+                    <span id="serverStatusTxt">Comprobando servicio...</span>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <!-- =========================================================
+         CONTENIDO PRINCIPAL
+    ========================================================= -->
+    <main class="main-container">
+
+        <!-- HERO -->
+        <section class="hero" id="conversor">
+            <div class="hero-chip">
+                <span class="dot"></span>
+                Conversor Multimedia MP4 & MP3 de Alta Velocidad
+            </div>
+            <h1>
+                Descarga videos de YouTube en <span class="highlight">MP4 HD y MP3</span> al instante
+            </h1>
+            <p>
+                Pega cualquier enlace de YouTube, elige la resolución o pista de audio y reprodúcelo en línea o guárdalo directamente en tu dispositivo sin límites.
+            </p>
+        </section>
+
+        <!-- TARJETA PRINCIPAL TIPO Y2MATE -->
+        <section class="converter-card">
+            <!-- Barra de URL -->
+            <div class="search-bar-wrapper">
+                <div class="input-inner">
+                    <span class="input-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                        </svg>
+                    </span>
+                    <input
+                        type="text"
+                        id="urlInput"
+                        autocomplete="off"
+                        spellcheck="false"
+                        placeholder="Busca o pega aquí el enlace de YouTube (ej. https://youtube.com/watch?v=...)"
+                    >
+                    <button class="btn-clear-input" id="btnClearInput" onclick="limpiarInput()" title="Limpiar enlace">&times;</button>
+                </div>
+
+                <div class="input-buttons">
+                    <button class="btn-paste" type="button" onclick="pegarPortapapeles()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        Pegar
+                    </button>
+                    <button class="btn-start" type="button" id="btnQuickStart" onclick="procesar('download')">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Convertir
+                    </button>
                 </div>
             </div>
 
-            <!-- Botones de Acción -->
-            <div class="actions-row">
-                <button class="btn-action btn-stream" id="btnStream" onclick="procesar('stream')">
-                    <span>▶️</span> Ver Ahora Aquí
-                </button>
-                <button class="btn-action btn-download" id="btnDownload" onclick="procesar('download')">
-                    <span>⬇️</span> Descargar Archivo
-                </button>
+            <p class="terms-hint">
+                Compatible con vídeos estándar, música, directos finalizados y YouTube Shorts.
+            </p>
+
+            <!-- Previsualización instantánea si se detecta un enlace de YouTube -->
+            <div class="yt-preview-bar" id="ytPreviewBar">
+                <img src="" alt="Miniatura del vídeo" class="yt-thumb" id="ytThumbImg">
+                <div class="yt-preview-info">
+                    <span class="yt-preview-badge">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Enlace de YouTube detectado
+                    </span>
+                    <span class="yt-preview-url" id="ytPreviewUrl"></span>
+                </div>
             </div>
 
-            <!-- Barra de Progreso en Vivo -->
+            <!-- Pestañas Video / Audio + Tabla de formatos estilo Y2Mate -->
+            <div class="format-section">
+                <div class="tabs-header">
+                    <div class="tabs-group" role="tablist">
+                        <button class="tab-btn active" id="tabVideo" type="button" onclick="cambiarTab('video')">
+                            <svg class="tab-icon-video" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
+                                <line x1="7" y1="2" x2="7" y2="22"></line>
+                                <line x1="17" y1="2" x2="17" y2="22"></line>
+                                <line x1="2" y1="12" x2="22" y2="12"></line>
+                            </svg>
+                            Video (MP4)
+                        </button>
+                        <button class="tab-btn" id="tabAudio" type="button" onclick="cambiarTab('audio')">
+                            <svg class="tab-icon-audio" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 18V5l12-2v13"></path>
+                                <circle cx="6" cy="18" r="3"></circle>
+                                <circle cx="18" cy="16" r="3"></circle>
+                            </svg>
+                            Audio (MP3)
+                        </button>
+                    </div>
+
+                    <div class="selected-summary">
+                        Selección actual: <strong id="selectedQualityLabel">720p MP4 (HD)</strong>
+                    </div>
+                </div>
+
+                <!-- Tabla de Video -->
+                <div class="format-table" id="panelVideo">
+                    <div class="format-table-head">
+                        <span>Calidad / Resolución</span>
+                        <span>Formato</span>
+                        <span>Codificación</span>
+                        <span style="text-align:right;">Acción rápida</span>
+                    </div>
+
+                    <div class="format-row" data-quality="1080" onclick="seleccionarCalidad(this)">
+                        <div class="q-cell-main">
+                            <span class="q-radio"></span>
+                            <div class="q-label">
+                                <span class="q-res">1080p</span>
+                                <span class="q-tag hd">Full HD</span>
+                            </div>
+                        </div>
+                        <span class="q-format">.MP4</span>
+                        <span class="q-codec">H.264 + AAC</span>
+                        <div class="q-actions">
+                            <button type="button" class="btn-mini btn-mini-stream" onclick="accionFila(event, '1080', 'stream')">▶ Ver</button>
+                            <button type="button" class="btn-mini btn-mini-dl" onclick="accionFila(event, '1080', 'download')">⬇ Bajar</button>
+                        </div>
+                    </div>
+
+                    <div class="format-row active" data-quality="720" onclick="seleccionarCalidad(this)">
+                        <div class="q-cell-main">
+                            <span class="q-radio"></span>
+                            <div class="q-label">
+                                <span class="q-res">720p</span>
+                                <span class="q-tag best">Recomendado</span>
+                            </div>
+                        </div>
+                        <span class="q-format">.MP4</span>
+                        <span class="q-codec">H.264 + AAC</span>
+                        <div class="q-actions">
+                            <button type="button" class="btn-mini btn-mini-stream" onclick="accionFila(event, '720', 'stream')">▶ Ver</button>
+                            <button type="button" class="btn-mini btn-mini-dl" onclick="accionFila(event, '720', 'download')">⬇ Bajar</button>
+                        </div>
+                    </div>
+
+                    <div class="format-row" data-quality="480" onclick="seleccionarCalidad(this)">
+                        <div class="q-cell-main">
+                            <span class="q-radio"></span>
+                            <div class="q-label">
+                                <span class="q-res">480p</span>
+                                <span class="q-tag">Estándar</span>
+                            </div>
+                        </div>
+                        <span class="q-format">.MP4</span>
+                        <span class="q-codec">H.264 + AAC</span>
+                        <div class="q-actions">
+                            <button type="button" class="btn-mini btn-mini-stream" onclick="accionFila(event, '480', 'stream')">▶ Ver</button>
+                            <button type="button" class="btn-mini btn-mini-dl" onclick="accionFila(event, '480', 'download')">⬇ Bajar</button>
+                        </div>
+                    </div>
+
+                    <div class="format-row" data-quality="360" onclick="seleccionarCalidad(this)">
+                        <div class="q-cell-main">
+                            <span class="q-radio"></span>
+                            <div class="q-label">
+                                <span class="q-res">360p</span>
+                                <span class="q-tag">Ligero</span>
+                            </div>
+                        </div>
+                        <span class="q-format">.MP4</span>
+                        <span class="q-codec">H.264 + AAC</span>
+                        <div class="q-actions">
+                            <button type="button" class="btn-mini btn-mini-stream" onclick="accionFila(event, '360', 'stream')">▶ Ver</button>
+                            <button type="button" class="btn-mini btn-mini-dl" onclick="accionFila(event, '360', 'download')">⬇ Bajar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla de Audio -->
+                <div class="format-table" id="panelAudio" style="display:none;">
+                    <div class="format-table-head">
+                        <span>Calidad de Audio</span>
+                        <span>Formato</span>
+                        <span>Bitrate</span>
+                        <span style="text-align:right;">Acción rápida</span>
+                    </div>
+
+                    <div class="format-row audio-row" data-quality="audio" onclick="seleccionarCalidad(this)">
+                        <div class="q-cell-main">
+                            <span class="q-radio"></span>
+                            <div class="q-label">
+                                <span class="q-res">Audio MP3</span>
+                                <span class="q-tag mp3">Alta Fidelidad</span>
+                            </div>
+                        </div>
+                        <span class="q-format">.MP3</span>
+                        <span class="q-codec">192 Kbps Estéreo</span>
+                        <div class="q-actions">
+                            <button type="button" class="btn-mini btn-mini-stream" onclick="accionFila(event, 'audio', 'stream')">▶ Escuchar</button>
+                            <button type="button" class="btn-mini btn-mini-dl" onclick="accionFila(event, 'audio', 'download')">⬇ Bajar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones principales de acción -->
+                <div class="primary-actions">
+                    <button class="btn-action btn-stream" id="btnStream" type="button" onclick="procesar('stream')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                        </svg>
+                        Ver / Reproducir Ahora
+                    </button>
+                    <button class="btn-action btn-download" id="btnDownload" type="button" onclick="procesar('download')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Descargar Archivo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de progreso en vivo -->
             <div class="progress-box" id="progressBox">
-                <div class="progress-bar-bg">
-                    <div class="progress-bar-fill" id="progressBar"></div>
+                <div class="progress-top">
+                    <div class="progress-status-wrap">
+                        <span class="spinner" id="progressSpinner"></span>
+                        <span id="txtEstado">Conectando con el servidor...</span>
+                    </div>
+                    <span class="progress-metrics" id="txtMetricas">0%</span>
                 </div>
-                <div class="progress-meta">
-                    <span id="txtEstado">Conectando...</span>
-                    <span id="txtMetricas">0%</span>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressBar"></div>
+                </div>
+                <div class="progress-steps">
+                    <span id="step1" class="active">1. Solicitud</span>
+                    <span id="step2">2. Descargando pistas</span>
+                    <span id="step3">3. Conversión FFmpeg</span>
+                    <span id="step4">4. Listo</span>
                 </div>
             </div>
 
-            <!-- Reproductor y Entrega -->
+            <!-- Reproductor y descarga directa -->
             <div class="media-container" id="mediaContainer">
-                <div class="media-title" id="mediaTitle"></div>
+                <div class="media-header">
+                    <div class="media-title-group">
+                        <span class="media-ready-badge">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Archivo procesado correctamente
+                        </span>
+                        <div class="media-title" id="mediaTitle"></div>
+                    </div>
+                </div>
+
                 <video id="playerVideo" controls playsinline style="display:none;"></video>
                 <audio id="playerAudio" controls style="display:none;"></audio>
-                <a id="downloadFallback" class="btn-action btn-download" style="text-decoration:none; display:none;" download>
-                    💾 Guardar archivo en tu dispositivo
-                </a>
-            </div>
 
-            <!-- Configuración oculta del túnel -->
-            <div class="tunnel-config">
-                <span class="tunnel-toggle" onclick="toggleTunnelDrawer()">⚙️ Configurar enlace del túnel de casa</span>
-                <div class="tunnel-drawer" id="tunnelDrawer">
-                    <input type="text" id="tunnelInput" placeholder="https://palabra-aleatoria.trycloudflare.com">
+                <div class="media-footer-actions">
+                    <a id="downloadFallback" class="btn-action btn-download" style="display:none;" download>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                            <polyline points="7 3 7 8 15 8"></polyline>
+                        </svg>
+                        Guardar archivo en tu dispositivo
+                    </a>
+                    <button type="button" class="btn-secondary-reset" onclick="prepararOtroEnlace()">
+                        Convertir otro vídeo
+                    </button>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- Características / Ventajas -->
-        <div class="features-grid">
-            <div class="feat-card">
-                <div class="icon">🚀</div>
-                <h3>Sin Límites de Terceros</h3>
-                <p>Las descargas no pasan por servidores lentos ni sufren de anuncios molestos. Todo lo procesa tu propio PC.</p>
+        <!-- HISTORIAL RECIENTE LOCAL -->
+        <section class="history-section" id="historySection">
+            <div class="section-head-inline">
+                <h2>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    Conversiones recientes
+                </h2>
+                <button type="button" class="btn-text-muted" onclick="limpiarHistorial()">Borrar historial</button>
             </div>
-            <div class="feat-card">
-                <div class="icon">🎞️</div>
-                <h3>Fusión H.264 Universal</h3>
-                <p>FFmpeg se asegura de empaquetar el vídeo en formato compatible con cualquier móvil Android, iPhone, tablet o Smart TV.</p>
+            <div class="history-list" id="historyList"></div>
+        </section>
+
+        <!-- CÓMO FUNCIONA -->
+        <section class="section-block" id="como-funciona">
+            <div class="section-title-wrap">
+                <h2>¿Cómo descargar vídeos de YouTube?</h2>
+                <p>Obtén tus vídeos en MP4 o canciones en MP3 siguiendo tres sencillos pasos.</p>
             </div>
-            <div class="feat-card">
-                <div class="icon">🎧</div>
-                <h3>Extracción de MP3</h3>
-                <p>Convierte podcasts o música a archivos MP3 de 192 Kbps para escuchar sin conexión.</p>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-num">1</div>
+                    <h3>Copia y pega el enlace</h3>
+                    <p>Copia la URL del vídeo o Short de YouTube desde tu navegador o app móvil y pégala en el cuadro superior.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">2</div>
+                    <h3>Selecciona MP4 o MP3</h3>
+                    <p>Alterna entre la pestaña de Vídeo (hasta 1080p Full HD) o Audio MP3 a 192 Kbps según lo que necesites.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-num">3</div>
+                    <h3>Reproduce o descarga</h3>
+                    <p>Pulsa «Ver Ahora» para reproducirlo directamente en la web o «Descargar Archivo» para guardarlo sin marcas de agua.</p>
+                </div>
             </div>
-        </div>
+        </section>
+
+        <!-- CARACTERÍSTICAS -->
+        <section class="section-block" id="ventajas">
+            <div class="section-title-wrap">
+                <h2>Diseñado para máxima calidad y rapidez</h2>
+                <p>Procesamiento multimedia dedicado sin anuncios intrusivos ni límites artificiales.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feat-card">
+                    <div class="feat-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                        </svg>
+                    </div>
+                    <h3>Descarga ultrarrápida</h3>
+                    <p>Motor optimizado con extracción directa y transmisión en tiempo real para que no tengas que esperar colas interminables.</p>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                            <line x1="8" y1="21" x2="16" y2="21"></line>
+                            <line x1="12" y1="17" x2="12" y2="21"></line>
+                        </svg>
+                    </div>
+                    <h3>Fusión H.264 universal</h3>
+                    <p>Cada descarga combina las pistas de vídeo y audio en formato MP4 estándar compatible con iOS, Android, Smart TV y ordenadores.</p>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+                        </svg>
+                    </div>
+                    <h3>Extracción MP3 nítida</h3>
+                    <p>Convierte podcasts, conferencias o listas musicales en archivos MP3 ligeros de 192 Kbps listos para escuchar sin conexión.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PREGUNTAS FRECUENTES -->
+        <section class="section-block" id="faq">
+            <div class="section-title-wrap">
+                <h2>Preguntas frecuentes</h2>
+                <p>Resolvemos las dudas habituales sobre formatos, compatibilidad y reproducción.</p>
+            </div>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <button type="button" class="faq-trigger" onclick="toggleFaq(this)">
+                        <span>¿En qué formatos y calidades puedo descargar?</span>
+                        <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    <div class="faq-content">
+                        <p>Puedes elegir vídeo MP4 en 1080p Full HD, 720p HD, 480p o 360p (con vídeo H.264 y audio AAC fusionados), o bien extraer únicamente la pista de audio en formato MP3 a 192 Kbps.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button type="button" class="faq-trigger" onclick="toggleFaq(this)">
+                        <span>¿Puedo ver el vídeo sin descargarlo primero?</span>
+                        <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    <div class="faq-content">
+                        <p>Sí. Utiliza el botón «Ver / Reproducir Ahora» (o «▶ Ver» en cualquier fila de la tabla) para cargar el reproductor integrado en alta definición sin anuncios ni distracciones.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button type="button" class="faq-trigger" onclick="toggleFaq(this)">
+                        <span>¿Es compatible con móviles iPhone y Android?</span>
+                        <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    <div class="faq-content">
+                        <p>Totalmente. Tanto el diseño de la interfaz como los archivos MP4 y MP3 generados están pensados para funcionar sin problemas en Safari (iOS/iPadOS), Chrome (Android) y navegadores de escritorio.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button type="button" class="faq-trigger" onclick="toggleFaq(this)">
+                        <span>¿Dónde se guardan mis archivos descargados?</span>
+                        <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    <div class="faq-content">
+                        <p>Todos los vídeos y audios se guardan automáticamente en la carpeta «Descargas» predeterminada de tu navegador o dispositivo.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
 
+    <!-- =========================================================
+         FOOTER CON BOTÓN DISCRETO PARA CONFIGURAR TÚNEL
+    ========================================================= -->
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-copy">
+                <span>&copy; 2026 StreamVault</span>
+                <span>&bull;</span>
+                <span>Conversor MP4 &amp; MP3 HD</span>
+            </div>
+            <div class="footer-right">
+                <div class="footer-links">
+                    <a href="#conversor">Inicio</a>
+                    <a href="#como-funciona">Guía</a>
+                    <a href="#faq">Ayuda</a>
+                </div>
+                <!-- Botón discreto de configuración del túnel -->
+                <button type="button" class="btn-tunnel-discreet" onclick="abrirModalTunel()" title="Configurar URL del túnel">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    Configurar túnel
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         MODAL DE CONFIGURACIÓN DEL TÚNEL
+    ========================================================= -->
+    <div class="modal-backdrop" id="tunnelModal" onclick="cerrarModalSiFondo(event)">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal-head">
+                <h3 id="modalTitle">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                        <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                        <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                        <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                    </svg>
+                    Configuración de túnel
+                </h3>
+                <button type="button" class="modal-close" onclick="cerrarModalTunel()" aria-label="Cerrar">&times;</button>
+            </div>
+            <p class="modal-desc">
+                Introduce la URL del endpoint o túnel activo encargado del procesamiento multimedia. Se guardará de forma local en este navegador.
+            </p>
+            <div class="modal-field">
+                <label for="tunnelInput">URL del túnel</label>
+                <input type="url" id="tunnelInput" placeholder="https://palabra-aleatoria.trycloudflare.com">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-modal-cancel" onclick="cerrarModalTunel()">Cancelar</button>
+                <button type="button" class="btn-modal-save" onclick="guardarConfigTunel()">Guardar y conectar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor de notificaciones Toast -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- =========================================================
+         JAVASCRIPT (MISMA LÓGICA DE API + MEJORAS UX)
+    ========================================================= -->
     <script>
         let calidadSeleccionada = "720";
+        let ultimaCalidadVideo = "720";
         let pollTimer = null;
 
         const tunnelInput = document.getElementById('tunnelInput');
+        const tunnelModal = document.getElementById('tunnelModal');
         const urlInput = document.getElementById('urlInput');
+        const btnClearInput = document.getElementById('btnClearInput');
         const btnStream = document.getElementById('btnStream');
         const btnDownload = document.getElementById('btnDownload');
+        const btnQuickStart = document.getElementById('btnQuickStart');
         const progressBox = document.getElementById('progressBox');
         const progressBar = document.getElementById('progressBar');
         const txtEstado = document.getElementById('txtEstado');
@@ -490,118 +2106,300 @@
         const downloadFallback = document.getElementById('downloadFallback');
         const serverDot = document.getElementById('serverDot');
         const serverStatusTxt = document.getElementById('serverStatusTxt');
+        const selectedQualityLabel = document.getElementById('selectedQualityLabel');
+        const ytPreviewBar = document.getElementById('ytPreviewBar');
+        const ytThumbImg = document.getElementById('ytThumbImg');
+        const ytPreviewUrl = document.getElementById('ytPreviewUrl');
+        const historySection = document.getElementById('historySection');
+        const historyList = document.getElementById('historyList');
 
-        // Cargar dirección del túnel
+        const QUALITY_LABELS = {
+            "1080": "1080p MP4 (Full HD)",
+            "720": "720p MP4 (HD)",
+            "480": "480p MP4 (Estándar)",
+            "360": "360p MP4 (Ligero)",
+            "audio": "MP3 (192 Kbps)"
+        };
+
+        /* ----- Inicialización del túnel guardado ----- */
         tunnelInput.value = localStorage.getItem('hub_tunnel_url') || '';
         tunnelInput.addEventListener('change', () => {
-            let val = tunnelInput.value.trim().replace(/\/+$/, '');
+            const val = tunnelInput.value.trim().replace(/\/+$/, '');
             localStorage.setItem('hub_tunnel_url', val);
             comprobarSaludServidor();
         });
 
-        function toggleTunnelDrawer() {
-            const d = document.getElementById('tunnelDrawer');
-            d.style.display = d.style.display === 'flex' ? 'none' : 'flex';
+        /* ----- Modal discreto de túnel ----- */
+        function abrirModalTunel() {
+            tunnelInput.value = localStorage.getItem('hub_tunnel_url') || '';
+            tunnelModal.classList.add('open');
+            setTimeout(() => tunnelInput.focus(), 60);
+        }
+
+        function cerrarModalTunel() {
+            tunnelModal.classList.remove('open');
+        }
+
+        function cerrarModalSiFondo(e) {
+            if (e.target === tunnelModal) cerrarModalTunel();
+        }
+
+        function guardarConfigTunel() {
+            const val = tunnelInput.value.trim().replace(/\/+$/, '');
+            tunnelInput.value = val;
+            localStorage.setItem('hub_tunnel_url', val);
+            cerrarModalTunel();
+            comprobarSaludServidor();
+            if (val) {
+                mostrarToast('Configuración del túnel guardada.', 'info');
+            } else {
+                mostrarToast('URL del túnel eliminada.', 'warning');
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && tunnelModal.classList.contains('open')) {
+                cerrarModalTunel();
+            }
+        });
+
+        /* ----- Notificaciones Toast ----- */
+        function mostrarToast(mensaje, tipo = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${tipo}`;
+            toast.textContent = mensaje;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(16px)';
+                toast.style.transition = 'all 0.2s ease';
+                setTimeout(() => toast.remove(), 220);
+            }, 3600);
+        }
+
+        /* ----- Gestión del Input y Previsualización YouTube ----- */
+        urlInput.addEventListener('input', actualizarEstadoInput);
+        urlInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                procesar('download');
+            }
+        });
+
+        function actualizarEstadoInput() {
+            const val = urlInput.value.trim();
+            btnClearInput.classList.toggle('visible', val.length > 0);
+            actualizarPreviewYouTube(val);
+        }
+
+        function limpiarInput() {
+            urlInput.value = '';
+            actualizarEstadoInput();
+            urlInput.focus();
+        }
+
+        function extraerYouTubeId(url) {
+            if (!url) return null;
+            const regex = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+            const match = url.match(regex);
+            return match ? match[1] : null;
+        }
+
+        function actualizarPreviewYouTube(url) {
+            const ytId = extraerYouTubeId(url);
+            if (ytId) {
+                ytThumbImg.src = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+                ytPreviewUrl.textContent = url;
+                ytPreviewBar.classList.add('visible');
+            } else {
+                ytPreviewBar.classList.remove('visible');
+                ytThumbImg.removeAttribute('src');
+            }
         }
 
         async function pegarPortapapeles() {
             try {
                 const text = await navigator.clipboard.readText();
-                urlInput.value = text;
+                if (text) {
+                    urlInput.value = text.trim();
+                    actualizarEstadoInput();
+                    mostrarToast('Enlace pegado desde el portapapeles.', 'success');
+                }
             } catch (err) {
                 urlInput.focus();
+                mostrarToast('Pega el enlace manualmente con Ctrl+V o mantener pulsado.', 'warning');
+            }
+        }
+
+        /* ----- Pestañas Video / Audio & Selección de Calidad ----- */
+        function cambiarTab(tipo) {
+            const tabVideo = document.getElementById('tabVideo');
+            const tabAudio = document.getElementById('tabAudio');
+            const panelVideo = document.getElementById('panelVideo');
+            const panelAudio = document.getElementById('panelAudio');
+
+            if (tipo === 'audio') {
+                tabVideo.classList.remove('active');
+                tabAudio.classList.add('active');
+                panelVideo.style.display = 'none';
+                panelAudio.style.display = 'flex';
+                const filaAudio = panelAudio.querySelector('.format-row');
+                seleccionarCalidad(filaAudio);
+            } else {
+                tabAudio.classList.remove('active');
+                tabVideo.classList.add('active');
+                panelAudio.style.display = 'none';
+                panelVideo.style.display = 'flex';
+                const filaVideo = panelVideo.querySelector(`.format-row[data-quality="${ultimaCalidadVideo}"]`) || panelVideo.querySelector('.format-row');
+                seleccionarCalidad(filaVideo);
             }
         }
 
         function seleccionarCalidad(elemento) {
-            document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+            if (!elemento) return;
+            document.querySelectorAll('.format-row').forEach(p => p.classList.remove('active'));
             elemento.classList.add('active');
             calidadSeleccionada = elemento.getAttribute('data-quality');
+            if (calidadSeleccionada !== 'audio') {
+                ultimaCalidadVideo = calidadSeleccionada;
+            }
+            selectedQualityLabel.textContent = QUALITY_LABELS[calidadSeleccionada] || calidadSeleccionada;
         }
 
+        function accionFila(event, quality, modo) {
+            event.stopPropagation();
+            const fila = event.target.closest('.format-row');
+            seleccionarCalidad(fila);
+            procesar(modo);
+        }
+
+        function setBotonesBloqueados(bloqueado) {
+            btnStream.disabled = bloqueado;
+            btnDownload.disabled = bloqueado;
+            btnQuickStart.disabled = bloqueado;
+            document.querySelectorAll('.btn-mini').forEach(b => b.disabled = bloqueado);
+        }
+
+        /* ----- Salud del servidor ----- */
         async function comprobarSaludServidor() {
             const host = tunnelInput.value.trim().replace(/\/+$/, '');
+            serverDot.classList.remove('online', 'offline');
+
             if (!host) {
                 serverDot.style.background = 'var(--warning)';
                 serverStatusTxt.innerText = 'Túnel sin configurar';
                 return;
             }
+
             try {
-                const res = await fetch(`${host}/progreso`);
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
+                const res = await fetch(`${host}/progreso`, { signal: controller.signal });
+                clearTimeout(timeoutId);
+
                 if (res.ok) {
-                    serverDot.style.background = 'var(--success)';
-                    serverStatusTxt.innerText = 'PC en Casa Conectado';
+                    serverDot.style.background = '';
+                    serverDot.classList.add('online');
+                    serverStatusTxt.innerText = 'Servidor en línea';
+                } else {
+                    throw new Error('Estado no válido');
                 }
             } catch (e) {
-                serverDot.style.background = 'var(--danger)';
-                serverStatusTxt.innerText = 'PC Desconectado';
+                serverDot.style.background = '';
+                serverDot.classList.add('offline');
+                serverStatusTxt.innerText = 'Servidor desconectado';
             }
         }
         comprobarSaludServidor();
 
+        /* ----- Flujo de procesamiento (idéntico al original) ----- */
         async function procesar(modo) {
             const host = tunnelInput.value.trim().replace(/\/+$/, '');
             const url = urlInput.value.trim();
 
             if (!host) {
-                toggleTunnelDrawer();
-                return alert('Por favor indica la URL de tu túnel de Cloudflare abajo.');
+                abrirModalTunel();
+                mostrarToast('Configura primero la URL del túnel de procesamiento.', 'warning');
+                return;
             }
-            if (!url) return alert('Pega un enlace de YouTube válido.');
+            if (!url) {
+                urlInput.focus();
+                mostrarToast('Pega un enlace de YouTube válido para continuar.', 'warning');
+                return;
+            }
 
-            btnStream.disabled = true;
-            btnDownload.disabled = true;
+            if (pollTimer) {
+                clearInterval(pollTimer);
+                pollTimer = null;
+            }
+
+            setBotonesBloqueados(true);
             mediaContainer.style.display = 'none';
             playerVideo.pause();
             playerAudio.pause();
 
             progressBox.style.display = 'flex';
-            progressBar.style.width = '0%';
-            txtEstado.innerText = 'Iniciando en tu Windows...';
+            progressBar.style.width = '4%';
+            txtEstado.innerText = 'Iniciando solicitud...';
             txtMetricas.innerText = '0%';
+            actualizarPasosProgreso(1);
 
             try {
                 const resp = await fetch(`${host}/procesar`, {
                     method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ url: url, quality: calidadSeleccionada })
                 });
 
-                if (!resp.ok) throw new Error('El PC no aceptó la petición');
+                if (!resp.ok) throw new Error('El servidor no aceptó la petición');
 
-                pollTimer = setInterval(() => consultarProgreso(host, modo), 600);
+                pollTimer = setInterval(() => consultarProgreso(host, modo, url), 600);
             } catch (err) {
-                alert('Error al conectar con tu PC: ' + err.message);
-                btnStream.disabled = false;
-                btnDownload.disabled = false;
+                mostrarToast('Error al conectar con el servidor: ' + err.message, 'error');
+                setBotonesBloqueados(false);
                 progressBox.style.display = 'none';
             }
         }
 
-        async function consultarProgreso(host, modo) {
+        function actualizarPasosProgreso(paso) {
+            for (let i = 1; i <= 4; i++) {
+                const el = document.getElementById(`step${i}`);
+                if (el) el.classList.toggle('active', i <= paso);
+            }
+        }
+
+        async function consultarProgreso(host, modo, originalUrl) {
             try {
                 const resp = await fetch(`${host}/progreso`);
                 const data = await resp.json();
 
                 if (data.status === 'downloading') {
-                    progressBar.style.width = `${data.percent}%`;
-                    txtEstado.innerText = `Descargando (${data.speed})`;
-                    txtMetricas.innerText = `${data.percent}% (ETA: ${data.eta})`;
+                    const pct = Math.max(4, Number(data.percent) || 0);
+                    progressBar.style.width = `${pct}%`;
+                    txtEstado.innerText = `Descargando (${data.speed || '...'})`;
+                    txtMetricas.innerText = `${data.percent}% (ETA: ${data.eta || '--'})`;
+                    actualizarPasosProgreso(2);
                 } else if (data.status === 'merging') {
                     progressBar.style.width = '100%';
                     txtEstado.innerText = data.is_audio ? 'Extrayendo pista MP3...' : 'Fusionando audio y vídeo con FFmpeg...';
                     txtMetricas.innerText = 'Casi listo';
+                    actualizarPasosProgreso(3);
                 } else if (data.status === 'ready') {
                     clearInterval(pollTimer);
+                    pollTimer = null;
+                    progressBar.style.width = '100%';
                     txtEstado.innerText = '¡Proceso completado!';
                     txtMetricas.innerText = '100%';
+                    actualizarPasosProgreso(4);
 
+                    guardarEnHistorial(data.title, originalUrl, calidadSeleccionada);
                     entregarResultado(host, data, modo);
                 } else if (data.status === 'error') {
                     clearInterval(pollTimer);
-                    alert('Error en tu Windows: ' + data.error_msg);
-                    btnStream.disabled = false;
-                    btnDownload.disabled = false;
+                    pollTimer = null;
+                    mostrarToast('Error en el procesamiento: ' + (data.error_msg || 'Error desconocido'), 'error');
+                    setBotonesBloqueados(false);
                     progressBox.style.display = 'none';
                 }
             } catch (err) {
@@ -610,37 +2408,144 @@
         }
 
         function entregarResultado(host, data, modo) {
-            btnStream.disabled = false;
-            btnDownload.disabled = false;
+            setBotonesBloqueados(false);
+            progressBox.style.display = 'none';
             mediaContainer.style.display = 'flex';
-            mediaTitle.innerText = data.title;
+            mediaTitle.innerText = data.title || 'Archivo multimedia';
 
             const streamUrl = `${host}/media/${data.video_id}`;
             const downloadUrl = `${host}/media/${data.video_id}?download=true&name=${encodeURIComponent(data.title)}`;
 
-            if (modo === 'download') {
-                // Descarga automática en el navegador
-                window.location.href = downloadUrl;
-                downloadFallback.href = downloadUrl;
-                downloadFallback.style.display = 'flex';
-            } else {
-                // Modo Ver Online
-                downloadFallback.href = downloadUrl;
-                downloadFallback.style.display = 'flex';
+            downloadFallback.href = downloadUrl;
+            downloadFallback.style.display = 'inline-flex';
 
+            if (modo === 'download') {
+                playerVideo.style.display = 'none';
+                playerAudio.style.display = 'none';
+                window.location.href = downloadUrl;
+                mostrarToast('Descarga iniciada en tu navegador.', 'success');
+            } else {
                 if (data.is_audio) {
                     playerVideo.style.display = 'none';
                     playerAudio.src = streamUrl;
                     playerAudio.style.display = 'block';
                     playerAudio.load();
-                    playerAudio.play();
+                    playerAudio.play().catch(() => {});
                 } else {
                     playerAudio.style.display = 'none';
                     playerVideo.src = streamUrl;
                     playerVideo.style.display = 'block';
                     playerVideo.load();
-                    playerVideo.play();
+                    playerVideo.play().catch(() => {});
                 }
+                mediaContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function prepararOtroEnlace() {
+            playerVideo.pause();
+            playerAudio.pause();
+            mediaContainer.style.display = 'none';
+            limpiarInput();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* ----- Historial local en navegador ----- */
+        function obtenerHistorial() {
+            try {
+                return JSON.parse(localStorage.getItem('sv_recent_history') || '[]');
+            } catch {
+                return [];
+            }
+        }
+
+        function guardarEnHistorial(title, url, quality) {
+            if (!title || !url) return;
+            const list = obtenerHistorial().filter(item => item.url !== url);
+            list.unshift({
+                title: title,
+                url: url,
+                quality: QUALITY_LABELS[quality] || quality,
+                date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+            localStorage.setItem('sv_recent_history', JSON.stringify(list.slice(0, 6)));
+            renderizarHistorial();
+        }
+
+        function limpiarHistorial() {
+            localStorage.removeItem('sv_recent_history');
+            renderizarHistorial();
+            mostrarToast('Historial reciente eliminado.', 'info');
+        }
+
+        function reutilizarEnlace(url) {
+            urlInput.value = url;
+            actualizarEstadoInput();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            mostrarToast('Enlace cargado en el conversor.', 'info');
+        }
+
+        function renderizarHistorial() {
+            const list = obtenerHistorial();
+            historyList.innerHTML = '';
+
+            if (!list.length) {
+                historySection.classList.remove('visible');
+                return;
+            }
+
+            historySection.classList.add('visible');
+            list.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'history-item';
+
+                const meta = document.createElement('div');
+                meta.className = 'history-meta';
+
+                const titleEl = document.createElement('div');
+                titleEl.className = 'history-title';
+                titleEl.textContent = item.title;
+                titleEl.title = item.title;
+
+                const subEl = document.createElement('div');
+                subEl.className = 'history-sub';
+                subEl.textContent = `${item.quality} • ${item.date}`;
+
+                meta.appendChild(titleEl);
+                meta.appendChild(subEl);
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'btn-history-reuse';
+                btn.textContent = 'Cargar';
+                btn.onclick = () => reutilizarEnlace(item.url);
+
+                card.appendChild(meta);
+                card.appendChild(btn);
+                historyList.appendChild(card);
+            });
+        }
+        renderizarHistorial();
+
+        /* ----- Acordeón FAQ ----- */
+        function toggleFaq(button) {
+            const item = button.closest('.faq-item');
+            const content = item.querySelector('.faq-content');
+            const isOpen = item.classList.contains('open');
+
+            document.querySelectorAll('.faq-item.open').forEach(opened => {
+                if (opened !== item) {
+                    opened.classList.remove('open');
+                    opened.querySelector('.faq-content').style.maxHeight = null;
+                }
+            });
+
+            if (isOpen) {
+                item.classList.remove('open');
+                content.style.maxHeight = null;
+            } else {
+                item.classList.add('open');
+                content.style.maxHeight = content.scrollHeight + 'px';
             }
         }
     </script>
