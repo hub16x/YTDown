@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#090b10">
     <title>YTDown - panitas — Descargador y Conversor YouTube a MP4 & MP3 HD</title>
-    <script>localStorage.setItem('hub_tunnel_url', 'https://guarantee-levy-neighbors-during.trycloudflare.com');</script>
+    <script>localStorage.setItem('hub_tunnel_url', 'https://merchandise-december-dat-warned.trycloudflare.com');</script>
     <style>
         /* =========================================================
            1. VARIABLES & DESIGN TOKENS (DARK Y2MATE PRO THEME)
@@ -304,7 +304,7 @@
             }
         }
 
-        /* Barra de enlace prominente estilo Y2Mate */
+        /* Barra de enlace / búsqueda */
         .search-bar-wrapper {
             display: flex;
             gap: 10px;
@@ -384,7 +384,7 @@
             flex-shrink: 0;
         }
 
-        .btn-paste {
+        .btn-paste, .btn-search {
             background: var(--surface-2);
             border: 1px solid var(--border);
             color: var(--text-secondary);
@@ -399,17 +399,34 @@
             transition: all var(--transition);
         }
 
-        .btn-paste:hover {
+        .btn-paste:hover, .btn-search:hover:not(:disabled) {
             background: var(--surface-3);
             color: var(--text-primary);
             border-color: var(--border-strong);
+        }
+
+        .btn-search {
+            color: #c7d2fe;
+            border-color: rgba(99, 102, 241, 0.35);
+            background: rgba(99, 102, 241, 0.14);
+        }
+
+        .btn-search:hover:not(:disabled) {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .btn-search:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
         }
 
         .btn-start {
             background: linear-gradient(135deg, var(--brand) 0%, #e11d48 100%);
             border: none;
             color: #fff;
-            padding: 0 22px;
+            padding: 0 20px;
             border-radius: 11px;
             font-size: 0.92rem;
             font-weight: 700;
@@ -431,7 +448,7 @@
             cursor: not-allowed;
         }
 
-        @media (max-width: 640px) {
+        @media (max-width: 680px) {
             .search-bar-wrapper {
                 flex-direction: column;
                 padding: 8px;
@@ -439,10 +456,10 @@
             .input-buttons {
                 width: 100%;
             }
-            .btn-paste, .btn-start {
+            .btn-paste, .btn-search, .btn-start {
                 flex: 1;
                 justify-content: center;
-                padding: 12px 14px;
+                padding: 12px 10px;
             }
         }
 
@@ -452,6 +469,187 @@
             color: var(--text-muted);
             text-align: center;
             margin-top: -10px;
+        }
+
+        /* =========================================================
+           RESULTADOS DE BÚSQUEDA (MINIATURA + VIDEO + COPIAR LINK)
+        ========================================================= */
+        .search-results-box {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            background: var(--surface-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            animation: fadeSlideIn 0.25s ease;
+        }
+
+        .search-results-box.visible {
+            display: flex;
+        }
+
+        .search-results-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .search-results-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-results-sub {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .btn-close-search {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .btn-close-search:hover {
+            background: var(--surface-3);
+            color: var(--text-primary);
+        }
+
+        .search-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 26px 12px;
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+        }
+
+        .search-results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 12px;
+        }
+
+        .search-card {
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+            text-align: left;
+        }
+
+        .search-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        .search-card.copied {
+            border-color: var(--success);
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+        }
+
+        .search-thumb-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000;
+            overflow: hidden;
+        }
+
+        .search-thumb-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .search-card:hover .search-thumb-wrap img {
+            transform: scale(1.04);
+        }
+
+        .search-duration {
+            position: absolute;
+            right: 6px;
+            bottom: 6px;
+            background: rgba(9, 11, 16, 0.86);
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .search-copy-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(9, 11, 16, 0.58);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity var(--transition);
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #fff;
+            gap: 6px;
+        }
+
+        .search-card:hover .search-copy-overlay,
+        .search-card.copied .search-copy-overlay {
+            opacity: 1;
+        }
+
+        .search-card.copied .search-copy-overlay {
+            background: rgba(16, 185, 129, 0.78);
+        }
+
+        .search-card-body {
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .search-card-title {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.35;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .search-card-channel {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: auto;
         }
 
         /* Miniatura detectada automáticamente */
@@ -1621,19 +1819,19 @@
                 Descarga videos de YouTube en <span class="highlight">MP4 HD y MP3</span> al instante
             </h1>
             <p>
-                Pega cualquier enlace de YouTube, elige la resolución o pista de audio y reprodúcelo en línea o guárdalo directamente en tu dispositivo sin límites.
+                Busca un vídeo por nombre o pega cualquier enlace de YouTube, elige la resolución o pista de audio y reprodúcelo o guárdalo al instante.
             </p>
         </section>
 
         <!-- TARJETA PRINCIPAL TIPO Y2MATE -->
         <section class="converter-card">
-            <!-- Barra de URL -->
+            <!-- Barra de URL / Búsqueda -->
             <div class="search-bar-wrapper">
                 <div class="input-inner">
                     <span class="input-icon">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
                     </span>
                     <input
@@ -1641,9 +1839,9 @@
                         id="urlInput"
                         autocomplete="off"
                         spellcheck="false"
-                        placeholder="Busca o pega aquí el enlace de YouTube (ej. https://youtube.com/watch?v=...)"
+                        placeholder="Busca un vídeo o pega el enlace de YouTube (ej. https://youtube.com/watch?v=...)"
                     >
-                    <button class="btn-clear-input" id="btnClearInput" onclick="limpiarInput()" title="Limpiar enlace">&times;</button>
+                    <button class="btn-clear-input" id="btnClearInput" onclick="limpiarInput()" title="Limpiar campo">&times;</button>
                 </div>
 
                 <div class="input-buttons">
@@ -1653,6 +1851,13 @@
                             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                         </svg>
                         Pegar
+                    </button>
+                    <button class="btn-search" type="button" id="btnSearch" onclick="buscarVideos()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        Buscar
                     </button>
                     <button class="btn-start" type="button" id="btnQuickStart" onclick="procesar('download')">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -1666,8 +1871,20 @@
             </div>
 
             <p class="terms-hint">
-                Compatible con vídeos estándar, música, directos finalizados y YouTube Shorts.
+                Escribe un título para buscar en YouTube o pega una URL directa (vídeos, música y Shorts).
             </p>
+
+            <!-- Caja de resultados de búsqueda -->
+            <div class="search-results-box" id="searchResultsBox">
+                <div class="search-results-head">
+                    <div class="search-results-title">
+                        <span>Resultados de búsqueda</span>
+                        <span class="search-results-sub">(haz clic en un vídeo para copiar su link)</span>
+                    </div>
+                    <button type="button" class="btn-close-search" onclick="cerrarResultadosBusqueda()">Cerrar</button>
+                </div>
+                <div id="searchResultsContent"></div>
+            </div>
 
             <!-- Previsualización instantánea si se detecta un enlace de YouTube -->
             <div class="yt-preview-bar" id="ytPreviewBar">
@@ -1907,8 +2124,8 @@
             <div class="steps-grid">
                 <div class="step-card">
                     <div class="step-num">1</div>
-                    <h3>Copia y pega el enlace</h3>
-                    <p>Copia la URL del vídeo o Short de YouTube desde tu navegador o app móvil y pégala en el cuadro superior.</p>
+                    <h3>Busca o pega el enlace</h3>
+                    <p>Escribe el nombre del vídeo para buscarlo directamente o pega la URL de YouTube en el cuadro superior.</p>
                 </div>
                 <div class="step-card">
                     <div class="step-num">2</div>
@@ -2093,7 +2310,7 @@
     <div class="toast-container" id="toastContainer"></div>
 
     <!-- =========================================================
-         JAVASCRIPT (MISMA LÓGICA DE API + MEJORAS UX)
+         JAVASCRIPT
     ========================================================= -->
     <script>
         let calidadSeleccionada = "720";
@@ -2107,6 +2324,7 @@
         const btnStream = document.getElementById('btnStream');
         const btnDownload = document.getElementById('btnDownload');
         const btnQuickStart = document.getElementById('btnQuickStart');
+        const btnSearch = document.getElementById('btnSearch');
         const progressBox = document.getElementById('progressBox');
         const progressBar = document.getElementById('progressBar');
         const txtEstado = document.getElementById('txtEstado');
@@ -2124,6 +2342,8 @@
         const ytPreviewUrl = document.getElementById('ytPreviewUrl');
         const historySection = document.getElementById('historySection');
         const historyList = document.getElementById('historyList');
+        const searchResultsBox = document.getElementById('searchResultsBox');
+        const searchResultsContent = document.getElementById('searchResultsContent');
 
         const QUALITY_LABELS = {
             "1080": "1080p MP4 (Full HD)",
@@ -2191,11 +2411,21 @@
         }
 
         /* ----- Gestión del Input y Previsualización YouTube ----- */
+        function esEnlaceDirecto(texto) {
+            return /^https?:\/\//i.test(texto) || Boolean(extraerYouTubeId(texto));
+        }
+
         urlInput.addEventListener('input', actualizarEstadoInput);
         urlInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 e.preventDefault();
-                procesar('download');
+                const val = urlInput.value.trim();
+                if (!val) return;
+                if (esEnlaceDirecto(val)) {
+                    procesar('download');
+                } else {
+                    buscarVideos();
+                }
             }
         });
 
@@ -2242,6 +2472,161 @@
                 urlInput.focus();
                 mostrarToast('Pega el enlace manualmente con Ctrl+V o mantener pulsado.', 'warning');
             }
+        }
+
+        /* ----- Búsqueda básica de vídeos en YouTube ----- */
+        function cerrarResultadosBusqueda() {
+            searchResultsBox.classList.remove('visible');
+            searchResultsContent.innerHTML = '';
+        }
+
+        async function copiarTextoPortapapeles(texto) {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(texto);
+                return true;
+            }
+            const ta = document.createElement('textarea');
+            ta.value = texto;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (!ok) throw new Error('No se pudo copiar');
+            return true;
+        }
+
+        async function buscarVideos() {
+            const host = tunnelInput.value.trim().replace(/\/+$/, '');
+            const query = urlInput.value.trim();
+
+            if (!host) {
+                abrirModalTunel();
+                mostrarToast('Configura primero la URL del túnel de procesamiento.', 'warning');
+                return;
+            }
+            if (!query) {
+                urlInput.focus();
+                mostrarToast('Escribe lo que quieres buscar en YouTube.', 'warning');
+                return;
+            }
+
+            btnSearch.disabled = true;
+            searchResultsBox.classList.add('visible');
+            searchResultsContent.innerHTML = `
+                <div class="search-loading">
+                    <span class="spinner"></span>
+                    <span>Buscando vídeos en YouTube...</span>
+                </div>
+            `;
+
+            try {
+                const resp = await fetch(`${host}/buscar?q=${encodeURIComponent(query)}`);
+                const data = await resp.json();
+
+                if (!resp.ok) {
+                    throw new Error(data.error || 'Error al buscar');
+                }
+
+                renderizarResultadosBusqueda(data.results || []);
+            } catch (err) {
+                searchResultsContent.innerHTML = `
+                    <div class="search-loading" style="color: var(--danger);">
+                        No se pudo realizar la búsqueda: ${err.message}
+                    </div>
+                `;
+                mostrarToast('Error en la búsqueda: ' + err.message, 'error');
+            } finally {
+                btnSearch.disabled = false;
+            }
+        }
+
+        function renderizarResultadosBusqueda(resultados) {
+            if (!resultados.length) {
+                searchResultsContent.innerHTML = `
+                    <div class="search-loading">
+                        No se encontraron vídeos para esa búsqueda.
+                    </div>
+                `;
+                return;
+            }
+
+            const grid = document.createElement('div');
+            grid.className = 'search-results-grid';
+
+            resultados.forEach(item => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'search-card';
+                card.title = 'Haz clic para copiar el enlace';
+
+                const thumbWrap = document.createElement('div');
+                thumbWrap.className = 'search-thumb-wrap';
+
+                const img = document.createElement('img');
+                img.src = item.thumbnail || '';
+                img.alt = item.title || 'Miniatura';
+                img.loading = 'lazy';
+                thumbWrap.appendChild(img);
+
+                if (item.duration) {
+                    const dur = document.createElement('span');
+                    dur.className = 'search-duration';
+                    dur.textContent = item.duration;
+                    thumbWrap.appendChild(dur);
+                }
+
+                const overlay = document.createElement('div');
+                overlay.className = 'search-copy-overlay';
+                overlay.textContent = 'Copiar link';
+                thumbWrap.appendChild(overlay);
+
+                const body = document.createElement('div');
+                body.className = 'search-card-body';
+
+                const titleEl = document.createElement('div');
+                titleEl.className = 'search-card-title';
+                titleEl.textContent = item.title || 'Sin título';
+                body.appendChild(titleEl);
+
+                if (item.channel) {
+                    const channelEl = document.createElement('div');
+                    channelEl.className = 'search-card-channel';
+                    channelEl.textContent = item.channel;
+                    body.appendChild(channelEl);
+                }
+
+                card.appendChild(thumbWrap);
+                card.appendChild(body);
+
+                card.addEventListener('click', async () => {
+                    try {
+                        await copiarTextoPortapapeles(item.url);
+                        urlInput.value = item.url;
+                        actualizarEstadoInput();
+
+                        document.querySelectorAll('.search-card.copied').forEach(el => {
+                            el.classList.remove('copied');
+                            const ov = el.querySelector('.search-copy-overlay');
+                            if (ov) ov.textContent = 'Copiar link';
+                        });
+
+                        card.classList.add('copied');
+                        overlay.textContent = '✓ ¡Link copiado!';
+                        mostrarToast('Enlace copiado al portapapeles y cargado.', 'success');
+                    } catch (e) {
+                        urlInput.value = item.url;
+                        actualizarEstadoInput();
+                        mostrarToast('Enlace cargado en el conversor.', 'info');
+                    }
+                });
+
+                grid.appendChild(card);
+            });
+
+            searchResultsContent.innerHTML = '';
+            searchResultsContent.appendChild(grid);
         }
 
         /* ----- Pestañas Video / Audio & Selección de Calidad ----- */
@@ -2325,7 +2710,7 @@
         }
         comprobarSaludServidor();
 
-        /* ----- Flujo de procesamiento (idéntico al original) ----- */
+        /* ----- Flujo de procesamiento ----- */
         async function procesar(modo) {
             const host = tunnelInput.value.trim().replace(/\/+$/, '');
             const url = urlInput.value.trim();
@@ -2338,6 +2723,10 @@
             if (!url) {
                 urlInput.focus();
                 mostrarToast('Pega un enlace de YouTube válido para continuar.', 'warning');
+                return;
+            }
+            if (!esEnlaceDirecto(url)) {
+                buscarVideos();
                 return;
             }
 
